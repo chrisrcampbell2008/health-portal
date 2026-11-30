@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Health Portal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Health Portal">
+<meta name="theme-color" content="#10131a">
+<style>
+:root{color-scheme:dark;--bg:#10131a;--surface:#181c26;--surface2:#222838;--text:#e8ebf2;--muted:#98a2b3;--border:#2d3446;--accent:#6b9bff;--accent-text:#10131a;--warn:#fdb022;--bad:#f04438;--ok:#47cd89}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1500px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:22px;margin:8px 0 2px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:14px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.card.mini{margin:0;padding:10px 12px;box-shadow:none}
+.mini h2{font-size:15px;margin:0 0 2px}
+.mini .big{font-size:22px}
+.mini .sub{font-size:12px}
+@media(max-width:759px){.chartgrid.odd>:last-child{grid-column:1/-1}.whatcol{flex-basis:100%!important}}.whatcol{flex:6 1 240px;min-width:0}@media(min-width:760px){.chartgrid.even{grid-template-columns:repeat(6,minmax(0,1fr))}.chartgrid.even>*{grid-column:span 2}.chartgrid.even.rest2>:nth-last-child(-n+2){grid-column:span 3}}
+.chartgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}@media(min-width:760px){.chartgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.chartgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}.chartgrid .card.mini{padding:10px 10px 8px}.chartgrid .big{font-size:20px}
+.setrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:6px 0;align-items:center}
+.keypoints{border-color:var(--accent);background:linear-gradient(180deg,rgba(74,127,230,.10),rgba(74,127,230,0) 70%),var(--surface)}
+.keypoints .cap{font-size:12px;color:var(--muted);margin-top:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.item{border-radius:8px}
+.item:hover{background:var(--surface2)}
+@media(max-width:560px){.chartgrid{grid-template-columns:1fr}.setrow{grid-template-columns:1fr 1fr 1fr 1fr auto}.setrow>:first-child{grid-column:1/-1}}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input,textarea,select,button{font:inherit;color:var(--text)}
+input[type=text],input[type=date],input[type=time],input[type=search],textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 10px}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+button{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:transparent}
+button.danger{color:var(--warn)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px 22px;padding:4px 0 10px}
+.tg{display:flex;flex-direction:column;gap:4px}
+.tl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-left:4px}
+.tb{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{white-space:nowrap;border-radius:999px;padding:6px 13px;font-size:14px}
+.tabs button.on{background:var(--accent);color:var(--accent-text);border-color:transparent}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top input{flex:1 1 240px;min-width:0}
+.msg{font-size:14px;margin:8px 0 0}.msg.ok{color:var(--ok)}.msg.bad{color:var(--warn)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-top:1px solid var(--border);cursor:pointer}
+.item:first-child{border-top:0}
+.item:hover .title{color:var(--accent)}
+.date{min-width:92px;font-size:13px;color:var(--muted);padding-top:2px}
+.title{font-weight:600;word-break:break-word}
+.desc{font-size:14px;color:var(--muted);word-break:break-word;white-space:pre-wrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--surface2);color:var(--muted);vertical-align:middle}
+.badge.rec{color:var(--ok)}.badge.act{color:var(--warn)}.badge.plan{color:var(--accent)}
+details{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:10px 0}
+summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary .n{color:var(--muted);font-weight:600}
+details>.body{padding:0 14px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px}.stat span{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);padding:12px 2px}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:18px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--text)}
+#detail{display:none}
+#preview img{max-width:100%;border-radius:8px;display:block}.dthumb{max-height:120px;max-width:200px;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;display:block}.dthumb:hover{border-color:var(--accent)}.dpanel{padding:4px 2px 12px 2px;border-top:1px dashed var(--border)}.dpanel .pdfthumb{display:inline-block;padding:10px 14px;border:1px solid var(--border);border-radius:8px;cursor:zoom-in;background:var(--surface2)}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}#lightbox img{max-width:96vw;max-height:94vh;object-fit:contain;border-radius:6px}#lightbox object{width:94vw;height:92vh;border:0;background:#fff}
+#preview object{width:100%;height:70vh;border:0;border-radius:8px}
+#preview pre{white-space:pre-wrap;word-break:break-word;background:var(--surface2);padding:10px;border-radius:8px;max-height:60vh;overflow:auto}
+.log{font-size:13px;color:var(--muted);margin:8px 0 0;padding-left:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips a,.chip{font-size:13px;background:var(--surface2);border-radius:999px;padding:3px 10px;color:var(--text);text-decoration:none;cursor:pointer;border:0}
+.note{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 10px}
+a{color:var(--accent)}
+.chartbox{position:relative}
+.chartbox svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap;display:none;z-index:3}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:2px 0 4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.big{font-size:26px;font-weight:700}
+.anaitem .t{font-size:20px;font-weight:700;margin:2px 0 8px}
+.anaitem .d{font-size:17px;line-height:1.65;color:var(--text)}
+.anaitem .p,.keypoints .p{white-space:pre-wrap}
+.keypoints .d{font-size:16px;line-height:1.6}
+.keypoints .ah{font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--accent);margin:12px 0 2px}
+.keypoints .ah:first-child{margin-top:0}
+.anaitem .ah{font-weight:700;font-size:15px;letter-spacing:.04em;margin:16px 0 4px}
+.anaitem .ah.serious{color:#ff8a80;font-size:18px}
+.anaitem .ah.moderate{color:#f2b24c;font-size:18px}
+.anaitem .ah.minor{color:#7fb0ff;font-size:18px}
+.anaitem{padding:6px 0 10px}
+details .anaitem{border-top:1px solid var(--border);padding-top:12px}
+button.primary:disabled{background:var(--surface2);color:var(--muted);border:1px solid var(--border);cursor:default}
+.hdr{margin-bottom:6px}
+.hrow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;margin-bottom:6px}.hrow h1{margin:6px 0 0}.hrow .sub{margin:0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 0 4px;position:static}
+.tabs button{border-radius:8px;padding:7px 14px;font-size:14px;border:1px solid transparent;background:transparent;color:var(--muted)}
+.tabs button:hover{background:var(--surface);color:var(--text)}
+.tabs button.on{background:var(--surface2);color:var(--text);border-color:var(--border);box-shadow:inset 0 -2px 0 var(--accent)}
+.subtabs{min-height:8px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;padding:4px 11px;font-size:12px;background:transparent;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-text)}
+.subtabs .seg button{font-size:13px;padding:5px 14px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 2px 6px}.shead h2{margin:0}
+.rbar{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rbar input[type=date]{width:128px;padding:3px 6px;font-size:12px;border-radius:8px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:12px 0}.cols2>.card{margin:0}
+.phead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.phead h2{margin:0}
+.links a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--muted)}.links a:hover{color:var(--accent)}
+.regionrow{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--border);font-size:14px}.regionrow:first-of-type{border-top:0}
+.regionrow b{min-width:120px;flex:0 0 120px;color:var(--muted);font-weight:600}
+.allergy{margin-top:10px;font-size:14px;color:var(--muted)}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.fchips button{padding:3px 10px;font-size:12px;border-radius:999px}.fchips button.on{background:var(--accent);color:var(--accent-text);border-color:transparent}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;margin:2px 4px 2px 0}
+.pill button{border:0;background:transparent;padding:0 6px;font-size:13px;color:var(--muted);cursor:pointer}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px}
+.fitcard .phead{margin-bottom:4px}.d.spaced{font-size:16px;line-height:1.6;color:var(--text);padding-top:2px}
+.d.spaced .ah{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:24px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.d.spaced .ah:first-child{margin-top:10px}.d.spaced .ahn{font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:8px;font-size:13px}
+.d.spaced .ah.serious{color:#ff8a80;font-size:13.5px}.d.spaced .ah.moderate{color:#f2b24c;font-size:13.5px}.d.spaced .ah.minor{color:#7fb0ff;font-size:13.5px}
+.d.spaced .p{white-space:pre-wrap;margin:6px 0 8px}.d.spaced .li{position:relative;padding-left:20px;margin:9px 0}.d.spaced .li::before{content:"";position:absolute;left:5px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.75}
+.anaitem .d.spaced{font-size:16px}
+.fitcard>details{margin-top:18px}.fitcard .body{padding:2px 14px 12px}
+.card.mini>details{position:relative}.card.mini>details[open]>.body td,.card.mini>details[open]>.body th{white-space:nowrap}.card.mini>details[open]>.body{position:absolute;left:-1px;width:max-content;min-width:calc(100% + 2px);max-width:min(380px,92vw);top:100%;margin-top:4px;z-index:20;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45);max-height:260px;overflow:auto;padding:6px 8px}
+.card.mini>details>summary::before,.gcard details>summary::before{content:"\25B8";display:inline-block;width:14px;color:var(--muted);transition:transform .15s}.card.mini>details[open]>summary::before,.gcard details[open]>summary::before{transform:rotate(90deg)}.card.mini>details>summary,.gcard details>summary{justify-content:flex-start;align-items:center}.card.mini>details>summary .n,.gcard details>summary .n{margin-left:auto}
+.chartgrid .card.mini{display:flex;flex-direction:column}.chartgrid .card.mini>details{margin-top:auto}.chartgrid .card.mini>details:first-child{margin-top:0}
+.sev-warn{border-color:var(--warn)!important;box-shadow:0 0 0 1px var(--warn),0 8px 24px rgba(0,0,0,.18)!important}.sev-bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad),0 8px 24px rgba(0,0,0,.18)!important}
+.sevrow{display:flex;align-items:center;gap:8px}.sevrow h2{margin:0}.sevpill{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:auto;white-space:nowrap}.sevpill.warn{background:rgba(253,176,34,.16);color:var(--warn)}.sevpill.good{background:rgba(52,168,83,.18);color:#6fd08c}
+.sevpill.bad{background:rgba(240,68,56,.18);color:#ff7a70}.gcard .phead .sevpill{margin-left:8px}.gcard .phead button{margin-left:auto}
+.sevpill{position:relative;cursor:help}.sevpill:hover::after,.sevpill:focus::after{content:attr(data-why);position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:max-content;max-width:230px;white-space:normal;text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-size:12px;font-weight:400;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tile .trow{display:flex;align-items:center;gap:4px}.tile .trow .tn{flex:1;min-width:0}.tile .sevpill{font-size:9.5px;padding:0 6px;margin:0;flex:0 0 auto}.tile .sevpill:hover::after,.tile .sevpill:focus::after{max-width:200px}
+.rowx:hover .title{color:inherit}.redbtn{background:var(--bad);border-color:var(--bad);color:#fff}.redbtn:hover{filter:brightness(1.1)}.rowx{cursor:default}.item .desc.full{white-space:pre-wrap;overflow-wrap:anywhere}.ract{display:flex;gap:2px;align-items:flex-start;position:relative;flex:0 0 auto}.ract button{padding:5px 8px;line-height:1;border-color:transparent;background:transparent;color:var(--muted);border-radius:8px}.ract button:hover{color:var(--text);background:var(--surface2)}
+.rmenu{position:absolute;right:0;top:100%;z-index:25;background:var(--surface2);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45);min-width:120px;padding:4px}.rmenu button{display:block;width:100%;text-align:left;color:#ff7a70;padding:7px 10px}.tmenu{right:0;min-width:170px}.tmenu button{color:var(--text)}.tmenu button:hover{background:var(--surface)}.gcard.wide{width:min(680px,100%)}
+.d.spaced .sec{border:0;background:transparent;border-radius:0;margin:0}.d.spaced .sec>summary.ah{display:flex;justify-content:flex-start;align-items:baseline;gap:6px;padding:0 0 6px;margin:22px 0 8px;cursor:pointer}
+.d.spaced>.sec:first-child>summary.ah{margin-top:10px}.d.spaced .sec>summary.ah::before{content:"\25B8";display:inline-block;width:12px;font-size:12px;transition:transform .15s}.d.spaced .sec[open]>summary.ah::before{transform:rotate(90deg)}
+.d.spaced .secbody{padding:0}.anaitem>.d.spaced{padding:0 16px 14px}.anaitem>summary{padding:12px 16px}.anaitem .d.spaced .ah:first-child{margin-top:10px}
+.zoomable{cursor:zoom-in}
+#gmodal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}.gcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;width:min(720px,100%);max-height:90vh;overflow:auto;box-shadow:0 16px 48px rgba(0,0,0,.5)}.gcard .phead{display:flex;align-items:center;gap:10px}.gcard .phead h2{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}.tile{display:block;text-align:left;padding:6px 8px 4px;border-radius:9px;background:var(--surface2);font-weight:400;min-width:0}.tile:hover{border-color:var(--accent)}.tile.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tile .tn{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .tv{font-size:12px;color:var(--muted);white-space:nowrap}.tile .tv b{font-size:16px;color:var(--text)}.tile .ta{font-style:normal;font-size:9px;margin-left:4px;color:var(--muted)}.tile .tf{font-style:normal;font-size:10px;font-weight:700;margin-left:5px;color:var(--warn);text-transform:uppercase}.tile.low .tv b,.tile.high .tv b{color:var(--warn)}
+.tile .spark{display:block;width:100%;height:24px;margin-top:2px}.tile .one{font-size:11px;color:var(--muted);height:24px;line-height:24px}.mgroup h3{margin:12px 0 5px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.mgroup h3 .n{margin-left:6px;font-weight:400}.mslot .card{margin:8px 0}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.bgrid>div{display:flex;flex-direction:column;justify-content:flex-end}.bgrid label{font-size:12px;display:block;min-height:30px}.bgrid input{padding:6px 8px;font-size:14px}
+.bodycard .pick>summary{justify-content:flex-start}.bodycard .pick>summary::before{content:"\25B8";width:16px;font-size:16px}.bodycard .pick[open]>summary::before{transform:rotate(90deg)}
+.bodycard>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.bodycard>summary::-webkit-details-marker{display:none}.bodycard>summary::before{content:"\25B8";color:var(--text);font-size:18px;width:18px;line-height:1;transition:transform .15s}.bodycard[open]>summary::before{transform:rotate(90deg)}.bodycard>summary>*{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;margin:0;text-align:left;font-weight:inherit}.bodycard>summary h2{margin:0;font-weight:700}.bodycard>summary .sub{font-weight:400}.bodycard>summary{justify-content:flex-start}
+.pick{margin:8px 0;border-radius:10px}.pick summary{padding:7px 12px;font-size:13px;font-weight:600}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;padding:6px 14px 12px}
+.pickgrid label{display:flex;gap:8px;align-items:center;margin:0;color:var(--text);font-size:13px}
+.pickgrid input{width:auto}
+.badge.kind{opacity:.7}
+.tabs .tabtools{margin-left:auto;display:flex;gap:8px;align-items:center}.tabs .addtab{border:1px dashed var(--border);background:transparent;color:var(--accent)}.tabs .tipbtn{padding:6px 14px}.tabs .tipbtn:disabled{opacity:.55;cursor:default}
+.tipbtn{position:relative}.tipbtn:hover::after,.tipbtn:focus::after{content:attr(data-tip);position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:max-content;max-width:280px;white-space:normal;text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;font-size:12.5px;font-weight:400;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:min(520px,92vw);background:var(--surface2);border:1px solid var(--warn);color:var(--text);padding:10px 14px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<main>
+  <header class="hdr">
+    <div class="hrow"><h1>Health Portal</h1><span class="sub" id="count">Private. Everything stays on this phone.</span></div>
+    <div class="top"><input id="gq" type="search" placeholder="Search everything: a body part, a drug, a year, a doctor"></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="subtabs" id="subtabs"></div>
+  </header>
+  <section class="card" id="detail" aria-live="polite"></section>
+  <div id="view"></div>
+</main>
+<script>
+// Makes the page talk to the in-browser portal instead of a server: fetch() calls to the api folder go to the worker.
+(function () {
+  var API = location.pathname.replace(/[^\/]*$/, "") + "api/", pending = {}, nextId = 1, ready, worker, readyOk, readyFail;
+  ready = new Promise(function (a, b) { readyOk = a; readyFail = b; });
+  var veil = document.createElement("div");
+  veil.id = "veil";
+  veil.style.cssText = "position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg,#0f1115);color:var(--text,#eee);font:16px/1.5 system-ui,sans-serif";
+  veil.textContent = "Setting up your private health notebook. The first time takes a minute and needs internet.";
+  document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(veil); });
+  function start() {
+    worker = new Worker("worker.js");
+    worker.onmessage = function (e) {
+      var m = e.data;
+      if (m.type === "ready") { readyOk(); if (veil.parentNode) veil.remove(); }
+      else if (m.type === "failed") { veil.textContent = "The app could not start: " + m.error + ". Check your internet connection and reload the page."; readyFail(new Error(m.error)); }
+      else if (m.type === "reply" && pending[m.id]) { pending[m.id](m); delete pending[m.id]; }
+    };
+    worker.postMessage({ type: "init", env: window.PHONE_ENV || null });
+  }
+  function call(method, path, headers, body) {
+    return ready.then(function () {
+      return new Promise(function (res) { var id = nextId++; pending[id] = res; worker.postMessage({ id: id, method: method, path: path, headers: headers, body: body }, body ? [body] : []); });
+    });
+  }
+  function toResponse(m) { return new Response(m.body, { status: m.status, headers: m.headers }); }
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (url, opts) {
+    url = String(url && url.url || url);
+    var abs = new URL(url, location.href);
+    if (abs.origin !== location.origin || abs.pathname.indexOf(API) !== 0) return realFetch(url, opts);
+    opts = opts || {};
+    var h = {}, src = opts.headers || {};
+    Object.keys(src).forEach(function (k) { h[k] = src[k]; });
+    var p = opts.body == null ? Promise.resolve(null) : (typeof opts.body.arrayBuffer === "function" ? opts.body.arrayBuffer() : Promise.resolve(new TextEncoder().encode(String(opts.body)).buffer));
+    return p.then(function (buf) { return call((opts.method || "GET").toUpperCase(), "/" + abs.pathname.slice(API.length) + abs.search, h, buf); }).then(toResponse);
+  };
+  // photos, PDFs and downloads load by address, so the service worker hands those to a page that owns the worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", function (e) {
+      var m = e.data, port = e.ports[0];
+      if (!m || m.type !== "api" || !port) return;
+      call(m.method, m.path, {}, null).then(function (r) { port.postMessage({ status: r.status, headers: r.headers, body: r.body }, [r.body]); });
+    });
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+  window.PHONE_READY = ready;
+  start();
+})();
+
+</script>
+<script>
+"use strict";
+var API=location.pathname.replace(/[^\/]*$/,"")+"api/";
+var HDR={"X-Requested-With":"records"};
+function $(id){return document.getElementById(id)}
+function h(tag,props,kids){
+  var e=document.createElement(tag);
+  Object.keys(props||{}).forEach(function(k){if(k==="text")e.textContent=props[k];else if(k.slice(0,2)==="on")e[k]=props[k];else e.setAttribute(k,props[k])});
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+  return e;
+}
+function api(path,opts){return fetch(API+path,opts).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("Error "+r.status));return j})})}
+function post(path,obj){return api(path,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},HDR),body:JSON.stringify(obj||{})})}
+function say(el,text,ok){el.innerHTML="";if(text)el.appendChild(h("p",{class:"msg "+(ok?"ok":"bad"),text:text}))}
+function bytes(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function human(t){return cap(String(t||"").replace(/-/g," "))}
+
+var ANA_STATE=null,FIT=[],ACT=[],SLEEP=[],MEALS=[],EDIT_MEAL=null,WELL=[],EDIT_WELL=null,EDIT_GOALS=false,SETTINGS={location:""},EDIT_SLEEP=null,LOGKIND="weights",EDIT_ACT=null,WORK=[],META=null,ALL=[],ENT=[],ANA=[],DOCS=[],TAB="overview",SUB="";
+var KIND_LABEL={condition:"Conditions",injury:"Injuries",procedure:"Procedures",medication:"Medications",vaccine:"Vaccines",visit:"Visits",measurement:"Measurements",test:"Tests",imaging:"Imaging",family:"Family history",lifestyle:"Lifestyle",best:"Personal bests",event:"Life events",provider:"Providers and coverage",allergy:"Allergies and reactions"};
+var TABS=[["help","Help"],["overview","Overview"],["sleep","Sleep Log"],["diet","Diet"],["wellbeing","Wellbeing"],["training","Training",[["workouts","Workout log"],["lifts","Lift graphs"],["activity","Activity graphs"],["bests","Personal bests"]]],["metrics","Metrics",[["charts","Charts"],["labs","Lab results"]]],["browse","Browse",[["body","By body part"],["type","By type"],["timeline","Timeline"]]],["lists","Lists",[["vaccines","Vaccines"],["meds","Medications"],["family","Family"],["providers","Providers"]]],["docs","Documents",[["list","All documents"],["add","Add"],["trash","Recently deleted"]]],["analysis","Analysis"]];
+
+function fmt(e){
+  if(!e.date)return "--";
+  var s=(e.approx?"~":"")+e.date;
+  if(e.date_end&&e.date_end!==e.date)s+=" to "+e.date_end;
+  return s;
+}
+function yearOf(e){return e.date?e.date.slice(0,4):"Undated"}
+
+function load(){
+  return Promise.all([api("meta"),api("entries?analysis=1"),api("docs"),api("status"),api("workouts"),api("activities"),api("sleep"),api("analysis/state"),api("meals"),api("wellbeing"),api("settings")]).then(function(r){
+    META=r[0];ALL=r[1].entries;ENT=ALL.filter(function(e){return e.kind!=="analysis"});FIT=ALL.filter(function(e){return e.kind==="analysis"&&(e.thread||"").indexOf("fitness-")===0});ANA=ALL.filter(function(e){return e.kind==="analysis"&&(e.thread||"").indexOf("fitness-")!==0});DOCS=r[2].docs;WORK=r[4].workouts;ACT=r[5].activities;SLEEP=r[6].sleep;ANA_STATE=r[7];MEALS=r[8].meals;WELL=r[9].wellbeing;SETTINGS=r[10];
+    var s=r[3];$("count").textContent=ENT.length+" entries · "+s.documents+" document"+(s.documents===1?"":"s")+" · "+bytes(s.bytes)+(s.problems.length?" · "+s.problems.length+" file problem(s) in the data folder":"");
+    if(!FIRSTRUN){FIRSTRUN=1;if(!location.hash&&ANA_STATE&&ANA_STATE.ready===false){TAB="help";SUB=""}}
+    render();
+  }).catch(function(e){say($("view"),e.message)});
+}
+
+/* ---------- entry rows ---------- */
+function badges(e){
+  var b=[h("span",{class:"badge kind",text:e.kind})];
+  if(e.status==="active")b.push(h("span",{class:"badge act",text:"active"}));
+  if(e.status==="planned")b.push(h("span",{class:"badge plan",text:"planned"}));
+  if(e.basis==="record")b.push(h("span",{class:"badge rec",text:"record"}));
+  return b;
+}
+var PENCIL="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+function openModal(title,nodes){ // a dialog over the page, closed by the X, Esc or a click outside it
+  var old=$("gmodal");if(old)old.remove();
+  var ov=h("div",{id:"gmodal",role:"dialog","aria-label":title}),card=h("div",{class:"gcard wide"},[h("div",{class:"phead"},[h("h2",{text:title}),h("button",{text:"✕","aria-label":"Close",onclick:close,style:"margin-left:auto"})])].concat(nodes));
+  function close(){ov.remove();document.removeEventListener("keydown",esc)}
+  function esc(e){if(e.key==="Escape")close()}
+  ov.appendChild(card);ov.onclick=function(ev){if(ev.target===ov)close()};document.addEventListener("keydown",esc);document.body.appendChild(ov);
+  return close;
+}
+function confirmDialog(title,text,label,onYes){
+  var close,yes=h("button",{class:"redbtn",text:label,style:"flex:0 0 auto",onclick:function(){close();onYes()}});
+  close=openModal(title,[h("p",{text:text}),h("p",{class:"row",style:"justify-content:flex-end;margin-top:14px"},[h("button",{text:"Cancel",style:"flex:0 0 auto",onclick:function(){close()}}),yes])]);
+  yes.focus();
+}
+function rowActions(e,after){
+  var more=h("button",{text:"⋯","aria-label":"More actions",title:"More",style:"font-weight:700"}),menu=h("div",{class:"rmenu",style:"display:none"},[h("button",{text:"Delete",onclick:function(ev){ev.stopPropagation();menu.style.display="none";
+    confirmDialog("Delete this entry?","“"+e.title+"” will be hidden from the lists. It stays in the change log and can be restored.","Delete",function(){post("entries/"+e.id+"/delete").then(function(){if(after)after();return load()},function(er){stale(er)})})}})]);
+  more.onclick=function(ev){ev.stopPropagation();var open=menu.style.display!=="none";document.querySelectorAll(".rmenu").forEach(function(m){m.style.display="none"});menu.style.display=open?"none":"block"};
+  var edit=h("button",{"aria-label":"Edit",title:"Edit",onclick:function(ev){ev.stopPropagation();entryForm(e)}},[svg("svg",{viewBox:"0 0 24 24",width:16,height:16,fill:"currentColor","aria-hidden":"true"},[svg("path",{d:PENCIL})])]);
+  return h("div",{class:"ract"},[edit,more,menu]);
+}
+document.addEventListener("click",function(){document.querySelectorAll(".rmenu").forEach(function(m){m.style.display="none"})});
+function row(e,showRegion){
+  var d=[];if(showRegion)d.push(e.region);
+  return h("div",{class:"item rowx"},[
+    h("div",{class:"date",text:fmt(e)}),
+    h("div",{style:"flex:1;min-width:0"},[h("div",{class:"title"},[e.title].concat(badges(e))),d.length?h("div",{class:"desc",text:d.join(" · ")}):null,e.details?h("div",{class:"desc full",text:e.details}):null]),
+    rowActions(e)]);
+}
+function list(es,showRegion){var box=h("div");if(!es.length)box.appendChild(h("div",{class:"empty",text:"Nothing here yet."}));es.forEach(function(e){box.appendChild(row(e,showRegion))});return box}
+function group(title,es,showRegion,open){ // opening one group closes the others beside it
+  var d=h("details",open?{open:"",class:"grp"}:{class:"grp"},[h("summary",{onclick:function(){
+    if(d.open)return;Array.prototype.forEach.call(d.parentNode.children,function(x){if(x!==d&&x.classList.contains("grp"))x.open=false})}},[h("span",{text:title}),h("span",{class:"n",text:es.length})]),h("div",{class:"body"},[list(es,showRegion)])]);
+  return d;
+}
+function by(es,key){var m={};es.forEach(function(e){(m[key(e)]=m[key(e)]||[]).push(e)});return m}
+
+/* ---------- views ---------- */
+function ageOf(iso){var b=new Date(iso+"T00:00:00"),n=new Date(),a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+function latest(thread,both){return ENT.filter(function(e){return e.thread===thread&&e.date&&e.kind==="measurement"&&(!both||e.value2!=null)}).sort(function(a,b){return a.date<b.date?1:-1})[0]}
+function keyPointsItem(){
+  var runs={};ANA.forEach(function(e){var t=e.thread&&e.thread.indexOf("analysis-")===0?e.thread:"analysis-0";(runs[t]=runs[t]||[]).push(e)});
+  var names=Object.keys(runs).sort().reverse();
+  for(var i=0;i<names.length;i++){var k=runs[names[i]].filter(function(e){return e.title.indexOf("Key points")===0})[0];if(k)return k}
+  return null;
+}
+function linkList(es){var box=h("div",{class:"links"});if(!es.length)box.appendChild(h("span",{class:"sub",text:"None"}));es.forEach(function(e,i){if(i)box.appendChild(document.createTextNode(" · "));box.appendChild(h("a",{href:"#",onclick:function(ev){ev.preventDefault();openEntry(e.id)},text:e.title}))});return box}
+function quickWeight(){ // one-tap weight logging, shown on Overview and at the top of Metrics
+  var last=latest("weight"),unit=(last&&last.unit)||"kg",val=h("input",{type:"text",inputmode:"decimal",placeholder:last?"last "+num(last.value):"weight",style:"flex:0 1 110px;min-width:0"}),
+    date=h("input",{type:"date",value:todayStr(),style:"flex:0 1 150px;min-width:0"}),msg=h("span",{class:"sub"});
+  function save(){var x=parseFloat(val.value);if(!(x>0)){say(msg,"Enter a weight.");return}
+    post("entries",{kind:"measurement",title:"Weight "+x+" "+unit,region:"General",date:date.value,approx:false,status:"past",thread:"weight",basis:"self-reported",metric:"weight",value:String(x),value2:null,unit:unit})
+      .then(function(){load()},function(e){say(msg,e.message)})}
+  val.addEventListener("keydown",function(ev){if(ev.key==="Enter")save()});
+  return h("div",{class:"card",style:"display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px"},[h("b",{text:"Log weight"}),val,h("span",{class:"sub",text:unit}),date,h("button",{class:"primary",text:"Save",style:SMALLBTN,onclick:save}),msg])}
+function vOverview(v){
+  var bt=ENT.filter(function(e){return e.thread==="blood-type"})[0],dob=latest("dob"),name=ENT.filter(function(e){return e.thread==="patient-name"})[0],ht=latest("height"),wt=latest("weight");
+  function mv(e){return e&&e.value!=null?num(e.value)+(e.value2!=null?"/"+num(e.value2):"")+" "+(e.unit||""):"-"}
+  function lab(n,e){return n+(e&&e.date?" · "+e.date:"")}
+  function lm(metric,both){return ENT.filter(function(e){return e.metric===metric&&e.value!=null&&e.date&&(!both||e.value2!=null)}).sort(function(a,b){return pdate(b)-pdate(a)})[0]}
+  var bmi=lm("bmi"),bf=lm("body-fat"),waist=lm("waist"),ldl=lm("ldl"),a1c=lm("hba1c"),bp2=lm("blood-pressure",true)||lm("blood-pressure");
+  var stats=[["Age",dob?ageOf(dob.date)+"":"-"],["Blood type",bt?bt.details:"-"],[lab("Height",ht),mv(ht)],[lab("Weight",wt),mv(wt)],[lab("BMI",bmi),mv(bmi)],[lab("Body fat",bf),mv(bf)],[lab("Blood pressure",bp2),mv(bp2)],[lab("Waist",waist),mv(waist)],[lab("LDL",ldl),mv(ldl)],[lab("HbA1c",a1c),mv(a1c)]];
+  var kp=keyPointsItem();
+  v.appendChild(h("div",{class:"card"},[h("div",{class:"phead"},[h("h2",{text:name?name.details:"Patient"}),dob?h("span",{class:"sub",text:"Born "+dob.date+""}):null]),
+    h("div",{class:"grid",style:"margin-top:10px"},stats.map(function(s){return h("div",{class:"stat"},[h("b",{text:s[1]}),h("span",{text:s[0]})])})),
+    h("div",{class:"allergy"},["Allergies and reactions: ",linkList(ENT.filter(function(e){return e.kind==="allergy"}))])]));
+  v.appendChild(quickWeight());
+  if(kp)v.appendChild(h("div",{class:"card keypoints"},[anaBody(kp.details),h("div",{class:"cap",text:"From The AI's analysis, not a diagnosis. Opinion for a conversation with a doctor."})]));
+  keyTrends(v,"Key trends");
+  var active=ENT.filter(function(e){return e.status==="active"&&(e.kind==="condition"||e.kind==="injury")}),g=by(active,function(e){return e.region}),c=h("div",{class:"card"},[h("h2",{text:"Active conditions and injuries"})]);
+  META.regions.forEach(function(r){if(g[r])c.appendChild(h("div",{class:"regionrow"},[h("b",{text:r}),linkList(g[r])]))});
+  if(!active.length)c.appendChild(h("div",{class:"empty",text:"None marked active."}));
+  var meds=ENT.filter(function(e){return e.kind==="medication"&&e.status==="active"}),planned=ENT.filter(function(e){return e.status==="planned"});
+  var m=h("div",{class:"card"},[h("h2",{text:"Current treatments"}),linkList(meds),h("h3",{text:"Planned"}),linkList(planned),h("h3",{text:"Most recent"}),list(ENT.filter(function(e){return e.date&&e.kind!=="provider"&&e.kind!=="family"&&e.kind!=="lifestyle"&&e.kind!=="best"}).slice(0,5),true)]);
+  v.appendChild(h("div",{class:"cols2"},[c,m]));
+}
+function vBody(v){
+  var es=ENT.filter(function(e){return e.kind!=="provider"}),g=by(es,function(e){return e.region});
+  META.regions.forEach(function(r){if(!g[r])return;var d=group(r,g[r],false,false);d.setAttribute("data-r",r);v.appendChild(d)});
+}
+function vType(v){
+  var g=by(ENT,function(e){return e.kind});
+  Object.keys(KIND_LABEL).forEach(function(k){if(g[k])v.appendChild(group(KIND_LABEL[k],g[k],true,k==="condition"))});
+}
+function vTimeline(v){
+  var es=ENT.filter(function(e){return e.kind!=="provider"&&e.kind!=="family"}),g=by(es,yearOf),ys=Object.keys(g).filter(function(y){return y!=="Undated"}).sort().reverse();
+  ys.forEach(function(y){v.appendChild(group(y,g[y],true,y>=String(new Date().getFullYear()-2)))});
+  if(g.Undated)v.appendChild(group("Undated",g.Undated,true,false));
+}
+function vVaccines(v){
+  var es=ENT.filter(function(e){return e.kind==="vaccine"});
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Vaccines"}),list(es,false),
+    h("p",{class:"sub",text:"Only what the owner remembers. No immunization record has been added yet."})]));
+  var ill=ENT.filter(function(e){return e.thread==="chickenpox"});
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Related infection history"}),list(ill,false)]));
+}
+function vMeds(v){
+  var m=ENT.filter(function(e){return e.kind==="medication"});
+  [["Current","active"],["Planned","planned"],["Past","past"]].forEach(function(p){v.appendChild(h("div",{class:"card"},[h("h2",{text:p[0]}),list(m.filter(function(e){return e.status===p[1]}),true)]))});
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Allergies and reactions"}),list(ENT.filter(function(e){return e.kind==="allergy"}),true)]));
+}
+
+function showResult(e){
+  if(e.value==null)return "";
+  if(e.unit==="s"&&e.value>=60){var m=Math.floor(e.value/60),sec=Math.round((e.value-m*60)*100)/100;return m+":"+(sec<10?"0":"")+sec}
+  return num(e.value)+(e.unit?" "+e.unit:"");
+}
+var BEST_GROUPS=[["pb-swim","Swimming"],["pb-run","Running"],["pb-lift","Strength"]];
+function vBests(v){
+  var all=ENT.filter(function(e){return e.kind==="best"});
+  if(!all.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"No personal bests yet. Add one with Add entry and the type Personal bests."})]));return}
+  v.appendChild(h("div",{class:"card"},[h("p",{class:"sub",text:"Best results as remembered. Times are shown as minutes and seconds. Click a row for its notes."})]));
+  var used={};
+  BEST_GROUPS.concat([["other","Other"]]).forEach(function(g){
+    var es=all.filter(function(e){var known=BEST_GROUPS.some(function(x){return x[0]===e.thread});return g[0]==="other"?!known:e.thread===g[0]});
+    if(!es.length)return;es.forEach(function(e){used[e.id]=1});
+    var tb=h("table",{style:"width:100%;border-collapse:collapse;font-size:16px"},[h("tr",{},["Event","Best","When"].map(function(x,i){return h("th",{text:x,style:"text-align:"+(i===1?"right":"left")+";color:var(--muted);padding:5px 6px"})}))]);
+    es.slice().sort(function(a,b){return a.title<b.title?-1:1}).forEach(function(e){
+      tb.appendChild(h("tr",{style:"cursor:pointer;border-top:1px solid var(--border)",onclick:function(){openEntry(e.id)}},[h("td",{text:e.title,style:"padding:8px 6px"}),h("td",{text:showResult(e),style:"text-align:right;font-weight:700;padding:8px 6px;white-space:nowrap"}),h("td",{text:fmt(e),style:"padding:8px 6px;color:var(--muted);white-space:nowrap"})]))});
+    v.appendChild(h("div",{class:"card"},[h("h2",{text:g[1]}),tb]));
+  });
+}
+function vFamily(v){v.appendChild(h("div",{class:"card"},[h("h2",{text:"Family history"}),list(ENT.filter(function(e){return e.kind==="family"}),true)]))}
+function vProviders(v){
+  var p=ENT.filter(function(e){return e.kind==="provider"});
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Providers and coverage"}),list(p,false)]));
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Visits"}),list(ENT.filter(function(e){return e.kind==="visit"}),true)]));
+}
+var ANA_ORDER=["Key points","Overall","Concerns","Diet","Supplements","Lifestyle"];
+function anaRank(e){for(var i=0;i<ANA_ORDER.length;i++)if(e.title.indexOf(ANA_ORDER[i])===0)return i;return ANA_ORDER.length}
+function runLabel(t){var m=t.match(/^analysis-(\d{4}-\d{2}-\d{2})(?:T(\d{2})(\d{2}))?/);return m?m[1]+(m[2]?" "+m[2]+":"+m[3]+" UTC":""):"Earlier"}
+function anaBody(text,spaced){ // spaced: headings become collapsible sections and "- " lines become list items
+  var out=h("div",{class:"d"+(spaced?" spaced":"")}),cur=out,buf=[];
+  function flush(){if(buf.length){cur.appendChild(h("div",{class:"p",text:buf.join("\n")}));buf=[]}}
+  text.split("\n").forEach(function(line){
+    var core=line.replace(/\s*\(.*\)\s*$/,"").trim();
+    if(core.length>=4&&core===core.toUpperCase()&&/[A-Z]{3}/.test(core)){flush();
+      var sev=/^(SERIOUS|MODERATE|MINOR)$/.test(core)?core.toLowerCase():"";
+      if(spaced){var m=line.trim().match(/^(.*?)(\s*\(.*\))?$/),body=h("div",{class:"secbody"});
+        out.appendChild(h("details",{open:"",class:"sec"},[h("summary",{class:"ah "+sev},[m[1],m[2]?h("span",{class:"ahn",text:m[2].trim()}):null]),body]));cur=body}
+      else out.appendChild(h("div",{class:"ah "+sev,text:line.trim()}))}
+    else if(spaced&&/^\s*-\s/.test(line)){flush();cur.appendChild(h("div",{class:"li",text:line.replace(/^\s*-\s*/,"")}))}
+    else if(spaced&&!line.trim())flush();
+    else buf.push(line);
+  });
+  flush();return out;
+}
+function anaItem(e){ // each analysis item folds away, and remembers whether it was left open
+  var open=/^(Overall analysis|Concerns)/.test(e.title);
+  return foldKeep(h("details",{class:"card bodycard anaitem"},[h("summary",{},[h("h2",{text:e.title})]),anaBody(e.details,true)]),"ana-"+e.id,open);
+}
+function vAnalysis(v){
+  keyTrends(v,"Key trends behind the analysis");
+  var runs={};ANA.forEach(function(e){var t=e.thread&&e.thread.indexOf("analysis-")===0?e.thread:"analysis-0";(runs[t]=runs[t]||[]).push(e)});
+  var names=Object.keys(runs).sort().reverse();
+  names.forEach(function(t,i){
+    var items=runs[t].slice().sort(function(a,b){return anaRank(a)-anaRank(b)});
+    var label=runLabel(t);
+    if(i===0){v.appendChild(h("h2",{text:"Latest analysis: "+label,style:"margin:18px 2px 6px"}));items.forEach(function(e){v.appendChild(anaItem(e))})}
+    else{v.appendChild(h("details",{},[h("summary",{},[h("span",{text:"Earlier analysis: "+label}),h("span",{class:"n",text:items.length})]),h("div",{class:"body"},items.map(anaItem))]))}
+  });
+  if(!names.length)v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"No analysis yet."})]));
+  v.appendChild(h("div",{class:"sub",style:"text-align:right;margin:8px 4px 0;font-size:12px",text:"Analyzed by the AI"}));
+}
+function vSearch(v,q){
+  var words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  function hit(s){s=s.toLowerCase();return words.every(function(w){return s.indexOf(w)>=0})}
+  var es=ALL.filter(function(e){return hit([e.title,e.details,e.region,e.kind,e.thread,e.date||""].join(" "))});
+  var ds=DOCS.filter(function(d){return hit([d.title,d.description,d.filename,d.doc_date||""].join(" "))});
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Entries matching “"+q+"”"}),list(es,true),h("h3",{text:"Documents"}),docList(ds)]));
+}
+
+/* ---------- documents ---------- */
+function docList(ds){
+  var box=h("div");if(!ds.length)box.appendChild(h("div",{class:"empty",text:"No documents."}));
+  ds.forEach(function(d){
+    var panel=h("div",{class:"dpanel",style:"display:none"}),row=h("div",{class:"item",tabindex:"0",onclick:toggle,onkeydown:function(e){if(e.key==="Enter")toggle()}},[
+      h("div",{class:"date",text:d.doc_date||d.added_at.slice(0,10)}),
+      h("div",{style:"flex:1"},[h("div",{class:"title"},[d.title||d.filename,h("span",{class:"badge "+(d.origin==="record"?"rec":""),text:d.origin==="record"?"record":"self-reported"})]),
+        h("div",{class:"desc",text:[d.description,d.title?d.filename:"",bytes(d.size)].filter(Boolean).join(" · ")})])]);
+    function toggle(){if(panel.style.display!=="none"){panel.style.display="none";panel.innerHTML="";return}
+      panel.style.display="block";panel.textContent="Loading…";docBody(d.id).then(function(nodes){panel.innerHTML="";nodes.forEach(function(n){panel.appendChild(n)})},function(e){panel.style.display="none";stale(e)})}
+    box.appendChild(h("div",{},[row,panel]))});
+  return box;
+}
+function vAdd(v){
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Add documents"}),h("div",{class:"drop",id:"drop",tabindex:"0",text:"Tap to choose photos, scans or PDFs, or drop them here"}),
+    h("input",{id:"files",type:"file",multiple:"",accept:"image/*,.heic,.heif,.pdf,.txt",hidden:""}),
+    h("div",{class:"row"},[h("div",{},[h("label",{text:"Date the document is about (optional)"}),h("input",{id:"upDate",type:"date"})]),h("div",{},[h("label",{text:"Short description (optional, applied to all)"}),h("input",{id:"upDesc",type:"text",maxlength:"500"})])]),h("div",{id:"upMsg"}),
+    h("p",{class:"sub",text:"Originals are stored exactly as added. After adding, create entries for what the document shows with the Add entry button, and link them to it."})]));
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Write a note from memory"}),
+    h("div",{class:"row"},[h("div",{},[h("label",{text:"Title"}),h("input",{id:"noteTitle",type:"text",maxlength:"200"})]),h("div",{},[h("label",{text:"Date it is about (optional)"}),h("input",{id:"noteDate",type:"date"})])]),
+    h("label",{text:"Note"}),h("textarea",{id:"noteText"}),h("p",{},[h("button",{class:"primary",id:"noteSave",text:"Save note"})]),h("div",{id:"noteMsg"})]));
+  $("drop").onclick=function(){$("files").click()};
+  $("drop").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("files").click()}};
+  $("files").onchange=function(){if(this.files.length)upload(this.files)};
+  ["dragover","dragenter"].forEach(function(n){$("drop").addEventListener(n,function(e){e.preventDefault();$("drop").classList.add("over")})});
+  ["dragleave","drop"].forEach(function(n){$("drop").addEventListener(n,function(e){e.preventDefault();$("drop").classList.remove("over")})});
+  $("drop").addEventListener("drop",function(e){if(e.dataTransfer.files.length)upload(e.dataTransfer.files)});
+  $("noteSave").onclick=function(){var m=$("noteMsg");
+    post("notes",{title:$("noteTitle").value,text:$("noteText").value,doc_date:$("noteDate").value,origin:"self-reported"}).then(function(){say(m,"Note saved.",true);$("noteText").value="";$("noteTitle").value="";load()},function(e){say(m,e.message)})};
+}
+function vDocs(v){
+  v.appendChild(h("div",{class:"card"},[h("div",{class:"top"},[h("input",{id:"dq",type:"search",placeholder:"Search documents"}),h("label",{style:"margin:0;white-space:nowrap"},[h("input",{id:"showDeleted",type:"checkbox"})," Deleted"])]),h("div",{id:"dlist"})]));
+  function fill(){var q=$("dq").value.trim().toLowerCase(),del=$("showDeleted").checked;
+    api("docs?q="+encodeURIComponent(q)+(del?"&deleted=1":"")).then(function(r){var b=$("dlist");b.innerHTML="";b.appendChild(docList(r.docs))})}
+  var t;$("dq").oninput=function(){clearTimeout(t);t=setTimeout(fill,250)};$("showDeleted").onchange=fill;fill();
+}
+function upload(files){
+  var msg=$("upMsg");msg.innerHTML="";var l=Array.prototype.slice.call(files),i=0,added=0,dups=0,failed=[];
+  function next(){
+    if(i>=l.length){var p=[];if(added)p.push(added+" added");if(dups)p.push(dups+" already there");
+      say(msg,p.join(", ")+(failed.length?(p.length?". ":"")+"Could not add: "+failed.join("; "):""),!failed.length);load();return}
+    var f=l[i++];say(msg,"Adding "+i+" of "+l.length+": "+f.name+"…",true);
+    var q="filename="+encodeURIComponent(f.name)+"&doc_date="+encodeURIComponent($("upDate").value)+"&description="+encodeURIComponent($("upDesc").value);
+    fetch(API+"upload?"+q,{method:"POST",headers:HDR,body:f}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("Error "+r.status));return j})})
+      .then(function(j){if(j.duplicate)dups++;else added++},function(e){failed.push(f.name+" ("+e.message+")")}).then(next);
+  }
+  next();
+}
+
+/* ---------- detail panels ---------- */
+function stale(e){if(/not found/i.test(e.message)){closeDetail();load();alert("That item changed since this page loaded. The page has been refreshed, so click it again.")}else alert(e.message)}
+function showDetail(nodes){var box=$("detail");box.style.display="block";box.innerHTML="";nodes.forEach(function(n){box.appendChild(n)});box.scrollIntoView({behavior:"smooth",block:"start"})}
+function closeDetail(){$("detail").style.display="none";$("detail").innerHTML=""}
+function closeRow(title){return h("div",{class:"row"},[h("h2",{text:title,style:"flex:3;margin:0"}),h("button",{text:"✕","aria-label":"Close",title:"Close",onclick:closeDetail,style:"flex:0 0 auto;padding:4px 10px;line-height:1"})])}
+
+function openEntry(id){
+  api("entries/"+id).then(function(e){
+    var kids=[closeRow(e.title),h("p",{class:"sub",text:[fmt(e),e.kind,e.region,e.status,e.basis==="record"?"from a record":"self-reported"].join(" · ")})];
+    if(e.details)kids.push(h("p",{style:"white-space:pre-wrap",text:e.details}));
+    if(e.docs.length){kids.push(h("h3",{text:"Source documents"}));e.docs.forEach(function(did){var d=DOCS.filter(function(x){return x.id===did})[0];if(d)kids.push(h("div",{},[h("a",{href:"#",onclick:function(ev){ev.preventDefault();openDoc(did)},text:d.title||d.filename})]))})}
+    var rel=e.thread?ALL.filter(function(x){return x.thread===e.thread&&x.id!==e.id}):[];
+    if(rel.length){kids.push(h("h3",{text:"Related ("+human(e.thread)+")"}));kids.push(list(rel,false))}
+    kids.push(h("div",{style:"margin-top:12px"},[rowActions(e,closeDetail)]));
+    kids.push(h("ul",{class:"log"},e.events.map(function(x){return h("li",{text:x.at.replace("T"," ").replace("Z","")+" · "+x.action+(x.detail?" · "+x.detail.slice(0,120):"")})})));
+    showDetail(kids);
+  }).catch(function(e){stale(e)});
+}
+function sel(opts,val,labels){var s=h("select",{},opts.map(function(o){return h("option",{value:o,text:labels?labels[o]||o:o})}));s.value=val;return s}
+function entryForm(e){
+  e=e||{kind:"condition",region:"General",status:"unknown",basis:"self-reported",approx:false,title:"",details:"",date:"",date_end:"",thread:"",docs:[]};
+  var f={title:h("input",{type:"text",maxlength:"200",value:e.title}),details:h("textarea",{maxlength:"8000"}),date:h("input",{type:"text",placeholder:"2026, 2026-11 or 2026-11-26",value:e.date||""}),
+    end:h("input",{type:"text",placeholder:"optional end",value:e.date_end||""}),approx:h("input",{type:"checkbox"}),thread:h("input",{type:"text",maxlength:"80",value:e.thread,placeholder:"e.g. right-elbow, to group related entries"}),
+    kind:sel(META.kinds.filter(function(k){return k!=="analysis"}),e.kind,KIND_LABEL),region:sel(META.regions,e.region),status:sel(META.statuses,e.status),basis:sel(META.bases,e.basis,{"record":"From a record","self-reported":"Self-reported"})};
+  f.details.value=e.details;f.approx.checked=!!e.approx;var msg=h("div");
+  var closeForm=openModal(e.id?"Edit entry":"Add entry",[
+    h("label",{text:"Title"}),f.title,
+    h("div",{class:"row"},[h("div",{},[h("label",{text:"Type"}),f.kind]),h("div",{},[h("label",{text:"Body part"}),f.region]),h("div",{},[h("label",{text:"Status"}),f.status])]),
+    h("div",{class:"row"},[h("div",{},[h("label",{text:"Date"}),f.date]),h("div",{},[h("label",{text:"End date"}),f.end]),h("div",{},[h("label",{text:"Where it came from"}),f.basis])]),
+    h("label",{},[f.approx," Date is approximate"]),
+    h("label",{text:"Details (facts only)"}),f.details,
+    h("label",{text:"Group (links related entries)"}),f.thread,
+    h("p",{},[h("button",{class:"primary",text:"Save",onclick:function(){
+      var b={title:f.title.value,kind:f.kind.value,region:f.region.value,status:f.status.value,date:f.date.value,date_end:f.end.value,approx:f.approx.checked,details:f.details.value,thread:f.thread.value,basis:f.basis.value,docs:e.docs||[]};
+      (e.id?post("entries/"+e.id,b):post("entries",b)).then(function(){closeForm();return load()},function(er){say(msg,er.message)})}})]),msg]);
+}
+function lightbox(file,mime,alt){
+  var old=$("lightbox");if(old)old.remove();
+  var box=h("div",{id:"lightbox",role:"dialog","aria-label":"Full size "+(alt||"document")});
+  box.appendChild(mime==="application/pdf"?h("object",{data:file,type:"application/pdf"},[h("a",{href:file,text:"Open the PDF"})]):h("img",{src:file,alt:alt||""}));
+  function close(){box.remove();document.removeEventListener("keydown",esc)}
+  function esc(e){if(e.key==="Escape")close()}
+  box.onclick=function(ev){if(ev.target.tagName!=="OBJECT")close()};document.addEventListener("keydown",esc);document.body.appendChild(box);
+}
+function docBody(id){
+  return api("docs/"+id).then(function(d){
+    var file=API+"docs/"+id+"/file",pv=h("div",{id:"preview-"+id}),name=d.title||d.filename;
+    if(d.mime.indexOf("image/")===0){var img=h("img",{class:"dthumb",src:file,alt:name,title:"Click for the full image",loading:"lazy",onclick:function(ev){ev.stopPropagation();lightbox(file,d.mime,name)}});
+      img.onerror=function(){pv.innerHTML="";pv.appendChild(h("p",{class:"msg bad",text:"This browser cannot show this photo type here. Open the original instead."}))};pv.appendChild(img)}
+    else if(d.mime==="application/pdf"){pv.appendChild(h("span",{class:"pdfthumb",onclick:function(ev){ev.stopPropagation();lightbox(file,d.mime,name)},text:"PDF. Click to view it full size"}))}
+    else{fetch(file).then(function(r){return r.text()}).then(function(t){pv.appendChild(h("pre",{text:t,style:"white-space:pre-wrap;word-break:break-word;background:var(--surface2);padding:10px;border-radius:8px;max-height:160px;overflow:auto"}))})}
+    var f={title:h("input",{type:"text",maxlength:"200",value:d.title}),desc:h("textarea",{maxlength:"4000"}),date:h("input",{type:"date",value:d.doc_date||""}),
+      origin:sel(["record","self-reported"],d.origin,{"record":"Record from a provider","self-reported":"Written from memory (self-reported)"})};
+    f.desc.value=d.description;var msg=h("div");
+    var del=d.deleted_at?h("button",{text:"Restore",onclick:function(){post("docs/"+id+"/restore").then(function(){closeDetail();load()})}}):
+      h("button",{class:"danger",text:"Delete",onclick:function(){if(confirm("Hide this document? The file is kept and can be restored."))post("docs/"+id+"/delete").then(function(){closeDetail();load()})}});
+    var kids=[h("p",{class:"sub",style:"margin:6px 0",text:d.filename+" · "+d.mime.split(";")[0]+" · "+bytes(d.size)+" · added "+d.added_at.replace("T"," ").replace("Z"," UTC")}),pv,
+      h("p",{},[h("a",{href:file,target:"_blank",rel:"noopener",text:"Open the original"})])];
+    if(d.entries&&d.entries.length){kids.push(h("h3",{text:"Entries built from this document"}));d.entries.forEach(function(e){kids.push(h("div",{},[h("a",{href:"#",onclick:function(ev){ev.preventDefault();openEntry(e.id)},text:(e.date?e.date+" · ":"")+e.title})]))})}
+    kids.push(h("details",{class:"pick"},[h("summary",{text:"Edit details"}),h("div",{style:"padding:0 14px 12px"},[h("label",{text:"Title"}),f.title,h("label",{text:"Description"}),f.desc,
+      h("div",{class:"row"},[h("div",{},[h("label",{text:"Date it is about"}),f.date]),h("div",{},[h("label",{text:"Where it came from"}),f.origin])]),
+      h("p",{class:"row",style:"margin-top:12px"},[h("button",{class:"primary",text:"Save changes",style:"flex:0 0 auto",onclick:function(){
+        post("docs/"+id,{title:f.title.value,description:f.desc.value,doc_date:f.date.value,origin:f.origin.value}).then(function(){say(msg,"Saved.",true);load()},function(e){say(msg,e.message)})}}),del]),msg])]));
+    kids.push(h("details",{class:"pick"},[h("summary",{text:"History"}),h("ul",{class:"log"},d.events.map(function(e){return h("li",{text:e.at.replace("T"," ").replace("Z","")+" · "+e.action+(e.detail?" · "+e.detail:"")})}))]));
+    return kids;
+  });
+}
+function openDoc(id){ // from a link on an entry: shown in the detail box, which closes when you navigate away
+  docBody(id).then(function(nodes){var d=DOCS.filter(function(x){return x.id===id})[0];showDetail([h("h2",{text:d?(d.title||d.filename):"Document",style:"margin:0"})].concat(nodes))}).catch(function(e){stale(e)});
+}
+
+/* ---------- metrics over time ---------- */
+/* ---------- time range for every graph ---------- */
+var RANGE=(function(){try{var r=JSON.parse(localStorage.getItem("mpRange")||"null");if(r&&r.preset)return r}catch(e){}return{preset:"all",from:"",to:""}})();
+function saveRange(){try{localStorage.setItem("mpRange",JSON.stringify(RANGE))}catch(e){}}
+var PRESETS=[["3m","3 months",91],["6m","6 months",182],["1y","1 year",365],["2y","2 years",730],["5y","5 years",1826],["all","All",0]];
+function rangeBounds(){
+  var p=RANGE.preset;
+  if(p==="custom")return[RANGE.from?Date.parse(RANGE.from+"T00:00:00Z"):-Infinity,RANGE.to?Date.parse(RANGE.to+"T23:59:59Z"):Infinity];
+  var d=PRESETS.filter(function(x){return x[0]===p})[0];
+  return d&&d[2]?[Date.now()-d[2]*864e5,Infinity]:[-Infinity,Infinity];
+}
+function inRange(p){var b=rangeBounds(),t=pdate(p);return t>=b[0]&&t<=b[1]}
+function rangeBar(){
+  var bar=h("div",{class:"rbar"}),seg=h("div",{class:"seg",role:"group","aria-label":"Time range"});
+  PRESETS.forEach(function(p){seg.appendChild(h("button",{class:RANGE.preset===p[0]?"on":"",text:p[1].replace(" months","M").replace(" years","Y").replace(" year","Y"),title:p[1],onclick:function(){RANGE={preset:p[0],from:"",to:""};saveRange();render()}}))});
+  seg.appendChild(h("button",{class:RANGE.preset==="custom"?"on":"",text:"Custom",onclick:function(){RANGE={preset:"custom",from:RANGE.from,to:RANGE.to};saveRange();render()}}));
+  bar.appendChild(seg);
+  if(RANGE.preset==="custom"){
+    var from=h("input",{type:"date",value:RANGE.from||"","aria-label":"From date"}),to=h("input",{type:"date",value:RANGE.to||"","aria-label":"To date"});
+    function apply(){RANGE={preset:"custom",from:from.value,to:to.value};saveRange();render()}
+    from.onchange=apply;to.onchange=apply;bar.appendChild(from);bar.appendChild(h("span",{class:"sub",style:"margin:0",text:"to"}));bar.appendChild(to);
+  }
+  return bar;
+}
+function chartHead(parent,title){parent.appendChild(h("div",{class:"shead"},[h("h2",{text:title}),rangeBar()]))}
+
+var S1="#4a7fe6",S2="#c98a24";
+var METRIC_LABEL={weight:"Weight",height:"Height","blood-pressure":"Blood pressure",bmi:"BMI",pulse:"Pulse",oxygen:"Oxygen saturation","bench-press-3-reps":"Bench press (3 reps)"};
+var METRIC_LABEL2={"waist-hip-bone":"Waist (hip bone)","skinfold-triceps":"Skinfold, triceps","skinfold-biceps":"Skinfold, biceps","skinfold-subscapular":"Skinfold, subscapular","skinfold-suprailiac":"Skinfold, suprailiac","skinfold-sum":"Skinfold sum (4 sites)","body-fat":"Body fat",neck:"Neck",shoulders:"Shoulders",chest:"Chest",underchest:"Under chest",stomach:"Stomach",hips:"Hips","arm-left":"Upper arm, left","arm-right":"Upper arm, right","arm-flexed-left":"Flexed arm, left","arm-flexed-right":"Flexed arm, right","forearm-left":"Forearm, left","forearm-right":"Forearm, right","thigh-left":"Mid thigh, left","thigh-right":"Mid thigh, right","thigh-upper-left":"Upper thigh, left","thigh-upper-right":"Upper thigh, right",wrist:"Wrist",ankle:"Ankle","calf-left":"Calf, left","calf-right":"Calf, right",waist:"Waist","total-cholesterol":"Total cholesterol",triglycerides:"Triglycerides (fasting)",hdl:"HDL cholesterol",ldl:"LDL cholesterol","fasting-glucose":"Fasting glucose",hba1c:"HbA1c","total-protein":"Total protein",albumin:"Albumin","total-bilirubin":"Total bilirubin",ast:"AST",alt:"ALT",alp:"ALP",ggt:"Gamma-GTP",ldh:"LDH",che:"Cholinesterase","uric-acid":"Uric acid",bun:"Urea nitrogen (BUN)",creatinine:"Creatinine",egfr:"eGFR",rbc:"Red blood cells",wbc:"White blood cells",hemoglobin:"Hemoglobin",hematocrit:"Hematocrit",mcv:"MCV",mch:"MCH",mchc:"MCHC",platelets:"Platelets",crp:"CRP",psa:"PSA",tsh:"TSH",ft4:"Free T4",fvc:"FVC","percent-fvc":"%FVC",fev1:"FEV1.0","fev1-ratio":"FEV1.0 ratio","percent-fev1":"%FEV1.0",pefr:"Peak flow","vision-right":"Unaided vision, right","vision-left":"Unaided vision, left","iop-right":"Eye pressure, right","iop-left":"Eye pressure, left"};
+Object.keys(METRIC_LABEL2).forEach(function(k){METRIC_LABEL[k]=METRIC_LABEL2[k]});
+var METRIC_GROUPS=[["Body",["weight","height","bmi","waist","waist-hip-bone","body-fat","skinfold-sum","skinfold-triceps","skinfold-biceps","skinfold-subscapular","skinfold-suprailiac","neck","shoulders","chest","underchest","stomach","hips","arm-left","arm-right","arm-flexed-left","arm-flexed-right","forearm-left","forearm-right","thigh-upper-left","thigh-upper-right","thigh-left","thigh-right","calf-left","calf-right","wrist","ankle"]],["Heart and blood pressure",["blood-pressure","pulse","oxygen"]],["Cholesterol",["total-cholesterol","triglycerides","hdl","ldl"]],["Blood sugar",["fasting-glucose","hba1c"]],["Liver",["total-protein","albumin","total-bilirubin","ast","alt","alp","ggt","ldh","che"]],["Kidney and uric acid",["bun","creatinine","egfr","uric-acid"]],["Blood count",["rbc","wbc","hemoglobin","hematocrit","mcv","mch","mchc","platelets"]],["Inflammation, thyroid and prostate",["crp","tsh","ft4","psa"]],["Lungs",["fvc","percent-fvc","fev1","fev1-ratio","percent-fev1","pefr"]],["Eyes",["vision-right","vision-left","iop-right","iop-left"]],["Fitness",["bench-press-3-reps"]]];
+function groupedMetrics(names){var used={},out=[];METRIC_GROUPS.forEach(function(g){var m=g[1].filter(function(x){return names.indexOf(x)>=0});m.forEach(function(x){used[x]=1});if(m.length)out.push([g[0],m])});var rest=names.filter(function(x){return!used[x]});if(rest.length)out.push(["Other",rest]);return out}
+var METRIC_REGION={"blood-pressure":"Heart and circulation",pulse:"Heart and circulation",oxygen:"Lungs"};
+var METRIC_UNIT={weight:"kg",height:"cm","blood-pressure":"mmHg",bmi:"kg/m2",pulse:"bpm",oxygen:"%"};
+function mlabel(m){return METRIC_LABEL[m]||human(m)}
+function pdate(e){ // year-only dates plot mid-year, month-only mid-month, and are drawn hollow because they are approximate
+  var d=e.date,p=d.split("-");
+  return Date.UTC(+p[0],p.length>1?+p[1]-1:6,p.length>2?+p[2]:(p.length>1?15:1));
+}
+function svg(tag,attrs,kids){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(function(k){if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k])});(kids||[]).forEach(function(c){e.appendChild(c)});return e}
+function niceStep(range,n){var raw=range/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;return (f<1.5?1:f<3?2:f<7?5:10)*mag}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)} // the device's own day, not UTC
+function ymd(ms){return new Date(ms).toISOString().slice(0,10)}
+function num(x){return Math.round(x*100)/100}
+function lineChart(pts,two,unit,opts){
+  opts=opts||{};var F=opts.fmt||num,W=opts.compact?340:640,H=opts.compact?170:250,L=opts.compact?38:50,R=opts.compact?(two?44:40):(two?64:54),T=14,B=28,xs=pts.map(pdate),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),dmax=x1;
+  var span=Math.max(x1-x0,30*864e5);x0-=span*0.04;x1=x0+span*1.08+ (x1-x0<30*864e5?0:0);if(x1<Math.max.apply(null,xs))x1=Math.max.apply(null,xs)+span*0.04;
+  var vals=[];pts.forEach(function(p){vals.push(p.value);if(two&&p.value2!=null)vals.push(p.value2)});
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*0.15||Math.max(1,Math.abs(hi)*0.05);lo-=pad;hi+=pad;
+  var step=niceStep(hi-lo,4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  function X(t){return L+(t-x0)/(x1-x0)*(W-L-R)}function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B)}
+  var g=svg("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Chart of "+(unit||"")+" over time. A table with the same numbers follows."});
+  for(var v=lo;v<=hi+step/2;v+=step){g.appendChild(svg("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--border)","stroke-width":1,opacity:.7}));g.appendChild(svg("text",{x:L-8,y:Y(v)+4,"text-anchor":"end","font-size":11,fill:"var(--muted)",text:F(v)}))}
+  var years=(x1-x0)/(365*864e5),yr0=new Date(x0).getUTCFullYear(),yr1=new Date(x1).getUTCFullYear();
+  if(years>2.2){var ystep=Math.max(1,Math.ceil(years*34/(W-L-R)));for(var y=yr0+1;y<=yr1;y++){if((y-yr0-1)%ystep)continue;var t=Date.UTC(y,0,1);if(t>=x0&&t<=dmax)g.appendChild(svg("text",{x:X(t),y:H-8,"text-anchor":"middle","font-size":11,fill:"var(--muted)",text:y}))}}
+  else{var d0=new Date(x0),mo=Math.max(1,Math.round(years*12/5)),m=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+1,1));
+    for(;m.getTime()<=dmax;m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+mo,1))){g.appendChild(svg("text",{x:X(m.getTime()),y:H-8,"text-anchor":"middle","font-size":11,fill:"var(--muted)",text:m.toISOString().slice(0,7)}))}}
+  function series(key,color){
+    var ps=pts.map(function(p,i){return{x:X(xs[i]),y:p[key]==null?null:Y(p[key]),p:p,v:p[key]}}).filter(function(q){return q.y!=null});
+    if(ps.length>1)g.appendChild(svg("polyline",{points:ps.map(function(q){return q.x+","+q.y}).join(" "),fill:"none",stroke:color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    ps.forEach(function(q){g.appendChild(svg("circle",{cx:q.x,cy:q.y,r:5,fill:q.p.approx?"var(--surface)":color,stroke:q.p.approx?color:"var(--surface)","stroke-width":2}))});
+    var last=ps[ps.length-1];if(last)g.appendChild(svg("text",{x:last.x+9,y:last.y+4,"font-size":12,"font-weight":700,fill:"var(--text)",text:F(last.v)}));
+  }
+  series("value",S1);if(two)series("value2",S2);
+  var cross=svg("line",{y1:T,y2:H-B,stroke:"var(--muted)","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});g.appendChild(cross);
+  var box=h("div",{class:"chartbox"}),tip=h("div",{class:"tip"});box.appendChild(g);box.appendChild(tip);
+  function move(ev){
+    var r=g.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,best=0,bd=1e9;
+    xs.forEach(function(t,i){var d=Math.abs(X(t)-px);if(d<bd){bd=d;best=i}});
+    var p=pts[best],x=X(xs[best]);cross.setAttribute("x1",x);cross.setAttribute("x2",x);cross.setAttribute("opacity",.8);
+    tip.textContent=p.date+(p.approx?" (approximate)":"")+": "+(opts.labels?opts.labels[0]+" "+num(p.value)+(p.value2!=null?", "+opts.labels[1]+" "+num(p.value2):"")+" "+(p.unit||unit||""):(opts.fmt?F(p.value)+" "+(unit||""):num(p.value)+(two&&p.value2!=null?"/"+num(p.value2):"")+" "+(p.unit||unit||"")));
+    tip.style.display="block";var tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,x/W*r.width-tw/2))+"px";tip.style.top="-4px";
+  }
+  function out(){tip.style.display="none";cross.setAttribute("opacity",0)}
+  g.addEventListener("pointermove",move);g.addEventListener("pointerdown",move);g.addEventListener("pointerleave",out);
+  return box;
+}
+
+function vLabs(v){
+  var rec=ENT.filter(function(e){return e.metric&&e.value!=null&&e.basis==="record"&&e.date});
+  var dates=[];rec.forEach(function(e){if(dates.indexOf(e.date)<0)dates.push(e.date)});dates.sort();
+  var by_={};rec.forEach(function(e){(by_[e.metric]=by_[e.metric]||{})[e.date]=e});
+  var names=Object.keys(by_),gs=groupedMetrics(names);
+  if(!names.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"No lab results from records yet."})]));return}
+  v.appendChild(h("div",{class:"card"},[h("p",{class:"sub",text:"Values taken from records only, one column per date. An up arrow means the report marked it above its range. Click a row for the entry and its source photo."})]));
+  gs.forEach(function(g){
+    var tb=h("table",{style:"width:100%;border-collapse:collapse;font-size:14px"},[h("tr",{},[h("th",{text:"",style:"text-align:left;padding:4px 6px"})].concat(dates.map(function(d){return h("th",{text:d,style:"text-align:right;color:var(--muted);padding:4px 6px;white-space:nowrap"})})).concat([h("th",{text:"Reference",style:"text-align:left;color:var(--muted);padding:4px 6px"})]))]);
+    g[1].forEach(function(m){
+      var row=by_[m],latestE=row[Object.keys(row).sort().pop()],ref=(latestE.details.match(/Reference (.*?)\.(?:\s|$)/)||[])[1]||"";
+      var cells=[h("td",{text:mlabel(m)+(latestE.unit?" ("+latestE.unit+")":""),style:"padding:5px 6px"})];
+      dates.forEach(function(d){var e=row[d];cells.push(h("td",{text:e?num(e.value)+(e.value2!=null?"/"+num(e.value2):"")+(/above range|needing observation|for observation/.test(e.details)?" ↑":""):"",style:"text-align:right;padding:5px 6px;white-space:nowrap"}))});
+      cells.push(h("td",{text:ref,style:"padding:5px 6px;color:var(--muted);font-size:13px"}));
+      tb.appendChild(h("tr",{style:"cursor:pointer;border-top:1px solid var(--border)",onclick:function(){openEntry(latestE.id)}},cells));
+    });
+    v.appendChild(h("div",{class:"card"},[h("h2",{text:g[0]}),h("div",{style:"overflow-x:auto"},[tb])]));
+  });
+}
+
+/* ---------- how worrying a metric looks: yellow border = warn, red border = problem ---------- */
+function lowLimit(all){var l=all.slice().sort(function(a,b){return pdate(b)-pdate(a)});
+  for(var i=0;i<l.length;i++){var m=(l[i].details||"").match(/Reference\s+([\d.]+)\s+or above/);if(m)return parseFloat(m[1])}return null}
+function severity(m,all){
+  var l=all.slice().sort(function(a,b){return pdate(b)-pdate(a)})[0],v=l.value,v2=l.value2,ref=refOf(all);
+  if(m==="blood-pressure"){
+    if(v>=140||(v2!=null&&v2>=90))return{level:"bad",why:"Blood pressure of 140/90 or higher"};
+    if(v>=130||(v2!=null&&v2>=80))return{level:"warn",why:"Blood pressure above the 130/80 goal"};
+    return null}
+  if(m==="bmi"){if(v>=30)return{level:"bad",why:"BMI of 30 or more"};if(v>=25)return{level:"warn",why:"BMI above 25 (BMI counts muscle as weight, so it overstates fat in a trained person)"};return null}
+  if(m==="body-fat"){if(v>=30)return{level:"bad",why:"Body fat of 30 percent or more (men)"};if(v>=25)return{level:"warn",why:"Body fat of 25 percent or more (men)"};return null}
+  if(m==="total-cholesterol"){if(v>=240)return{level:"bad",why:"Total cholesterol of 240 or more"};if(v>=200)return{level:"warn",why:"Total cholesterol of 200 or more"};return null}
+  if(m==="oxygen"){if(v<92)return{level:"bad",why:"Oxygen saturation under 92 percent"};if(v<95)return{level:"warn",why:"Oxygen saturation under 95 percent"};return null}
+  if(m==="pulse"){if(v>110)return{level:"bad",why:"Resting pulse over 110"};if(v>100)return{level:"warn",why:"Resting pulse over 100"};return null}
+  if(ref){
+    var over=v>ref[1]?(v-ref[1])/ref[1]:v<ref[0]&&ref[0]>0?(ref[0]-v)/ref[0]:0;
+    if(over>0)return{level:over>0.25?"bad":"warn",why:(v>ref[1]?"Above":"Below")+" the lab's reference range ("+num(ref[0])+" to "+num(ref[1])+")"}}
+  var lo=lowLimit(all); // ranges written "60 or above" only have a lower limit
+  if(lo!=null&&v<lo){var u=(lo-v)/lo;return{level:u>0.25?"bad":"warn",why:"Below the lab's lower limit ("+num(lo)+")"}}
+  return null;
+}
+function sevPill(sv){return sv?h("span",{class:"sevpill "+sv.level,tabindex:"0","data-why":sv.why,"aria-label":(sv.level==="bad"?"Problem: ":"Warn: ")+sv.why,text:sv.level==="bad"?"Problem":"Warn"}):null}
+function metricCard(m,by_,compact){
+  var all=by_[m].slice().sort(function(a,b){return pdate(a)-pdate(b)}),ps=all.filter(inRange),two=all.some(function(p){return p.value2!=null}),last=all[all.length-1],prev=all[all.length-2],unit=last.unit||"";
+  var now=num(last.value)+(two&&last.value2!=null?"/"+num(last.value2):"");
+  var change=prev&&!two?(last.value-prev.value>0?"+":"")+num(last.value-prev.value)+" "+unit+" since "+prev.date:"";
+  var sv=severity(m,all),card=h("div",{class:"card"+(compact?" mini":"")+(sv?" sev-"+sv.level:"")},[h("div",{class:"sevrow"},[h("h2",{text:mlabel(m)}),sevPill(sv)]),h("div",{},[h("span",{class:"big",text:now+" "+unit}),h("span",{class:"sub",text:"  "+fmt(last)+(change?" · "+change:"")})])]);
+  if(two)card.appendChild(h("div",{class:"legend"},[h("span",{},[h("i",{style:"background:"+S1}),"Upper (systolic)"]),h("span",{},[h("i",{style:"background:"+S2}),"Lower (diastolic)"])]));
+  if(ps.length>1){var cw=h("div",{class:compact?"zoomable":"",title:compact?"Click to enlarge":"",onclick:compact?function(){graphModal(m,by_)}:null},[lineChart(ps,two,unit,{compact:compact})]);card.appendChild(cw)}
+  else card.appendChild(h("p",{class:"sub",text:all.length>1?ps.length+" of "+all.length+" readings fall in this time range. Pick a longer range.":""}));
+  var tb=h("table",{style:"width:100%;border-collapse:collapse;font-size:14px"},[h("tr",{},["Date","Value","Source"].map(function(x){return h("th",{text:x,style:"text-align:left;color:var(--muted);padding:4px 6px"})}))]);
+  all.slice().reverse().forEach(function(p){tb.appendChild(h("tr",{style:"cursor:pointer",onclick:function(){openEntry(p.id)}},[h("td",{text:fmt(p),style:"padding:4px 6px"}),h("td",{text:num(p.value)+(p.value2!=null?"/"+num(p.value2):"")+" "+(p.unit||""),style:"padding:4px 6px"}),h("td",{text:p.basis==="record"?"record":"self-reported",style:"padding:4px 6px;color:var(--muted)"})]))});
+  card.appendChild(h("details",{style:"margin:6px 0 0"},[h("summary",{style:"padding:6px 8px;font-size:13px"},[h("span",{text:"History"}),h("span",{class:"n",text:all.length})]),h("div",{class:"body"},[tb])]));
+  return card;
+}
+
+/* ---------- compact tiles for the many smaller measurements ---------- */
+function spark(pts,color){
+  var W=120,H=26,xs=pts.map(pdate),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),vs=pts.map(function(p){return p.value}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);
+  function X(t){return x1===x0?W/2:3+(t-x0)/(x1-x0)*(W-6)}function Y(v){return hi===lo?H/2:H-3-(v-lo)/(hi-lo)*(H-6)}
+  var g=svg("svg",{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"none",class:"spark","aria-hidden":"true"});
+  if(pts.length>1)g.appendChild(svg("polyline",{points:pts.map(function(p,i){return X(xs[i])+","+Y(p.value)}).join(" "),fill:"none",stroke:color,"stroke-width":1.6,"stroke-linejoin":"round","stroke-linecap":"round","vector-effect":"non-scaling-stroke"}));
+  var l=pts[pts.length-1];g.appendChild(svg("circle",{cx:X(xs[xs.length-1]),cy:Y(l.value),r:2.6,fill:color}));
+  return g;
+}
+function compactMetrics(names,by_){
+  var card=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:"Browse all metrics"}),h("span",{class:"sub",text:names.length+" metrics. Click one for its graph and table."})])]),"browse",true);
+  groupedMetrics(names).forEach(function(g){
+    var slot=h("div",{class:"mslot"}),grid=h("div",{class:"tiles"}),openM=null,tiles={};
+    g[1].forEach(function(m){
+      var all=by_[m].slice().sort(function(a,b){return pdate(a)-pdate(b)}),ps=all.filter(inRange),last=all[all.length-1],prev=all[all.length-2],ref=refOf(all),flag="";
+      if(ref){var pos=posOf(last.value,ref);flag=pos<0?"low":pos>100?"high":""}
+      var arrow=prev&&last.value!==prev.value?(last.value>prev.value?"▲":"▼"):"",unit=last.unit||"";
+      var sv=severity(m,all),t=h("button",{class:"tile"+(flag?" "+flag:"")+(sv?" sev-"+sv.level:""),title:mlabel(m)+": "+all.length+" reading"+(all.length>1?"s":"")+", last "+fmt(last),onclick:function(){graphModal(m,by_)}},[
+        h("div",{class:"trow"},[h("div",{class:"tn",text:mlabel(m)}),sevPill(sv)]),
+        h("div",{class:"tv"},[h("b",{text:num(last.value)+(last.value2!=null?"/"+num(last.value2):"")}),h("span",{text:" "+unit}),arrow?h("i",{class:"ta",text:arrow}):null,flag?h("em",{class:"tf",text:flag}):null]),
+        all.length>1?spark(ps.length>1?ps:all,flag?"var(--warn)":S1):h("div",{class:"one"})]);
+      tiles[m]=t;grid.appendChild(t)});
+    card.appendChild(h("div",{class:"mgroup"},[h("h3",{},[g[0],h("span",{class:"n",text:g[1].length})]),grid,slot]));
+  });
+  return card;
+}
+
+/* ---------- enlarged graph: a moderate popup with its own time toggles ---------- */
+var MODAL_RANGES=[["3M",92],["6M",183],["1Y",365],["2Y",730],["5Y",1826],["All",null]];
+function graphModal(m,by_){
+  var old=$("gmodal");if(old)old.remove();
+  var all=by_[m].slice().sort(function(a,b){return pdate(a)-pdate(b)}),two=all.some(function(p){return p.value2!=null}),last=all[all.length-1],unit=last.unit||"",pick="All",body=h("div"),ov=h("div",{id:"gmodal",role:"dialog","aria-label":mlabel(m)+" graph"});
+  function close(){ov.remove();document.removeEventListener("keydown",esc)}
+  function esc(e){if(e.key==="Escape")close()}
+  function draw(){
+    body.innerHTML="";var days=MODAL_RANGES.filter(function(r){return r[0]===pick})[0][1],cut=days?Date.now()-days*864e5:0,ps=all.filter(function(p){return pdate(p)>=cut});
+    body.appendChild(h("div",{class:"seg",style:"margin:6px 0 8px",role:"group","aria-label":"Time range"},MODAL_RANGES.map(function(r){return h("button",{class:r[0]===pick?"on":"",text:r[0],onclick:function(){pick=r[0];draw()}})})));
+    if(two)body.appendChild(h("div",{class:"legend"},[h("span",{},[h("i",{style:"background:"+S1}),"Upper (systolic)"]),h("span",{},[h("i",{style:"background:"+S2}),"Lower (diastolic)"])]));
+    body.appendChild(ps.length>1?lineChart(ps,two,unit,{}):h("p",{class:"sub",text:ps.length?"Only one reading in this time range. Pick a longer range.":"No readings in this time range."}));
+    var tb=h("table",{style:"width:100%;border-collapse:collapse;font-size:14px"});
+    ps.slice().reverse().forEach(function(p){tb.appendChild(h("tr",{style:"border-top:1px solid var(--border)"},[h("td",{text:fmt(p),style:"padding:4px 6px"}),h("td",{text:num(p.value)+(p.value2!=null?"/"+num(p.value2):"")+" "+(p.unit||""),style:"padding:4px 6px"}),h("td",{text:p.basis==="record"?"record":"self-reported",style:"padding:4px 6px;color:var(--muted)"})]))});
+    body.appendChild(h("details",{class:"pick"},[h("summary",{},[h("span",{text:"History"}),h("span",{class:"n",text:ps.length})]),h("div",{class:"body"},[tb])]));
+  }
+  var sv=severity(m,all),card=h("div",{class:"gcard"+(sv?" sev-"+sv.level:"")},[h("div",{class:"phead"},[h("h2",{text:mlabel(m)}),sevPill(sv),h("button",{text:"✕","aria-label":"Close",onclick:close,style:"margin-left:auto"})]),
+    h("div",{},[h("span",{class:"big",text:num(last.value)+(two&&last.value2!=null?"/"+num(last.value2):"")+" "+unit}),h("span",{class:"sub",text:"  "+fmt(last)})]),body]);
+  ov.appendChild(card);ov.onclick=function(ev){if(ev.target===ov)close()};document.addEventListener("keydown",esc);document.body.appendChild(ov);draw();
+}
+/* ---------- the fitness assessment at the top of Metrics, with older ones kept under History ---------- */
+function fitnessCard(v){
+  if(!FIT.length)return;
+  var runs={};FIT.forEach(function(e){(runs[e.thread]=runs[e.thread]||[]).push(e)});
+  var names=Object.keys(runs).sort().reverse(),newest=runs[names[0]][0],when=newest.created_at||newest.date||"";
+  var card=h("div",{class:"card fitcard"},[h("div",{class:"phead"},[h("h2",{text:"Fitness assessment"}),h("span",{class:"sub",text:"The AI's reading of the metrics, "+(newest.date||"")+". Opinion, not a diagnosis."})])]);
+  runs[names[0]].forEach(function(e){card.appendChild(anaBody(e.details,true))});
+  var status=h("div",{class:"sub",style:"margin:10px 0 0"});card.appendChild(status);
+  api("fitness/state").then(function(st){
+    if(!st.pending)return;
+    if(!st.ready){status.style.color="var(--warn)";status.textContent="New data has been added since this was written. Add your AI key in the Help tab to update it.";return}
+    var mins=Math.max(0,Math.ceil((Date.parse(st.changed_at)+st.delay_seconds*1000-Date.now())/60000)),msg=h("span");
+    status.textContent=st.running?"Updating now…":"New data added since this was written. ";
+    if(!st.running)status.appendChild(h("button",{text:"Update now",style:"padding:3px 10px;font-size:12px",onclick:function(){this.disabled=true;this.textContent="Updating…";post("fitness/run").then(function(){return load()},function(e){say(msg,e.message)})}}));
+    status.appendChild(msg);
+  }).catch(function(){});
+  if(names.length>1)card.appendChild(h("details",{class:"pick"},[h("summary",{},[h("span",{text:"History of earlier assessments"}),h("span",{class:"n",text:names.length-1})]),
+    h("div",{class:"body"},names.slice(1).map(function(t){var e=runs[t][0];return h("details",{style:"margin:6px 0"},[h("summary",{},[h("span",{text:e.title||e.date||t})]),h("div",{class:"body"},runs[t].map(function(x){return anaBody(x.details,true)}))])}))]));
+  v.appendChild(card);
+}
+function metricSeries(){var by_={};ENT.filter(function(e){return e.metric&&e.value!=null&&e.date&&e.metric.indexOf("lift-")!==0&&HIDE_GRAPH.indexOf(e.metric)<0}).forEach(function(e){(by_[e.metric]=by_[e.metric]||[]).push(e)});return by_}
+var KEY_METRICS=["weight","bmi","blood-pressure","waist","body-fat","skinfold-sum","ldl","fasting-glucose"];
+var HIDE_GRAPH=["height"];
+function keyTrends(parent,title){
+  var by_=metricSeries(),ms=KEY_METRICS.filter(function(m){return by_[m]&&by_[m].length>1});
+  if(!ms.length)return;
+  chartHead(parent,title||"Key trends");
+  var grid=h("div",{class:"chartgrid"});
+  ms.forEach(function(m){grid.appendChild(metricCard(m,by_,true))});
+  parent.appendChild(grid);
+}
+var SERIES=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23"]; // the dataviz skill's categorical order, validated on the dark surface
+var SELM=(function(){try{var r=JSON.parse(localStorage.getItem("mpSel")||"null");if(r&&r.length)return r}catch(e){}return null})();
+function saveSel(){try{localStorage.setItem("mpSel",JSON.stringify(SELM))}catch(e){}}
+function refOf(es){
+  var l=es.slice().sort(function(a,b){return pdate(b)-pdate(a)});
+  for(var i=0;i<l.length;i++){var d=l[i].details||"",m=d.match(/Reference\s+([\d.]+)\s+to\s+([\d.]+)/),lo,hi;
+    if(m){lo=parseFloat(m[1]);hi=parseFloat(m[2])}else{m=d.match(/Reference\s+up to\s+([\d.]+)/);if(m){lo=0;hi=parseFloat(m[1])}else continue}
+    if(hi>lo&&!(hi>=99.9&&hi<99.95))return[lo,hi]}
+  return null;
+}
+function posOf(v,ref){return (v-ref[0])/(ref[1]-ref[0])*100}
+function multiChart(series){
+  var all=[];series.forEach(function(s){s.pts.forEach(function(p){all.push(p)})});
+  if(all.length<1)return h("p",{class:"sub",text:"Nothing in this time range for the selected measurements. Pick a longer range."});
+  var W=960,H=300,L=70,R=18,T=14,B=30,xs=all.map(pdate),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
+  var span=Math.max(x1-x0,30*864e5);x0-=span*0.05;x1=Math.max(x1,x0+span)+span*0.05;
+  var vals=all.map(function(p){return p.pos}),lo=Math.min(-10,Math.min.apply(null,vals)-8),hi=Math.max(110,Math.max.apply(null,vals)+8);
+  lo=Math.floor(lo/25)*25;hi=Math.ceil(hi/25)*25;
+  function X(t){return L+(t-x0)/(x1-x0)*(W-L-R)}function Y(v){return T+(hi-v)/(hi-lo)*(H-T-B)}
+  var g=svg("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Selected measurements as a position within each one's reference range over time"});
+  g.appendChild(svg("rect",{x:L,y:Y(100),width:W-L-R,height:Y(0)-Y(100),fill:"var(--surface2)",opacity:.7}));
+  g.appendChild(svg("text",{x:W-R-6,y:Y(100)+14,"text-anchor":"end","font-size":11,fill:"var(--muted)",text:"inside reference range"}));
+  for(var t=lo;t<=hi;t+=25){g.appendChild(svg("line",{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:"var(--border)","stroke-width":1,opacity:t===0||t===100?1:.5}));
+    g.appendChild(svg("text",{x:L-8,y:Y(t)+4,"text-anchor":"end","font-size":11,fill:"var(--muted)",text:t===0?"low end":t===100?"high end":t+"%"}))}
+  var years=(x1-x0)/(365*864e5),dmax=Math.max.apply(null,xs);
+  if(years>2.2){for(var y=new Date(x0).getUTCFullYear()+1;y<=new Date(x1).getUTCFullYear();y++){var tt=Date.UTC(y,0,1);if(tt>=x0&&tt<=dmax)g.appendChild(svg("text",{x:X(tt),y:H-8,"text-anchor":"middle","font-size":11,fill:"var(--muted)",text:y}))}}
+  else{var n=5;for(var k=0;k<n;k++){var tm=x0+(x1-x0)*(k+0.5)/n;g.appendChild(svg("text",{x:X(tm),y:H-8,"text-anchor":"middle","font-size":11,fill:"var(--muted)",text:new Date(tm).toISOString().slice(0,7)}))}}
+  series.forEach(function(s){
+    var ps=s.pts.slice().sort(function(a,b){return pdate(a)-pdate(b)});
+    if(ps.length>1)g.appendChild(svg("polyline",{points:ps.map(function(p){return X(pdate(p))+","+Y(p.pos)}).join(" "),fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    ps.forEach(function(p){g.appendChild(svg("circle",{cx:X(pdate(p)),cy:Y(p.pos),r:5,fill:p.approx?"var(--surface)":s.color,stroke:p.approx?s.color:"var(--surface)","stroke-width":2}))});
+  });
+  var cross=svg("line",{y1:T,y2:H-B,stroke:"var(--muted)","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});g.appendChild(cross);
+  var box=h("div",{class:"chartbox"}),tip=h("div",{class:"tip"});box.appendChild(g);box.appendChild(tip);
+  function move(ev){
+    var r=g.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,py=(ev.clientY-r.top)/r.height*H,best=null,bd=1e9;
+    series.forEach(function(s){s.pts.forEach(function(p){var d=Math.abs(X(pdate(p))-px)*2+Math.abs(Y(p.pos)-py);if(d<bd){bd=d;best=[s,p]}})});
+    if(!best)return;var s=best[0],p=best[1],x=X(pdate(p));cross.setAttribute("x1",x);cross.setAttribute("x2",x);cross.setAttribute("opacity",.8);
+    tip.textContent=s.name+": "+num(p.raw)+" "+(p.unit||"")+" on "+p.date+(p.approx?" (approx.)":"")+" · "+Math.round(p.pos)+"% of range";
+    tip.style.display="block";var tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,x/W*r.width-tw/2))+"px";tip.style.top="-4px";
+  }
+  function out(){tip.style.display="none";cross.setAttribute("opacity",0)}
+  g.addEventListener("pointermove",move);g.addEventListener("pointerdown",move);g.addEventListener("pointerleave",out);
+  return box;
+}
+function vMetrics(v){
+  var by_=metricSeries(),names=Object.keys(by_);
+  names.sort(function(a,b){var o=["weight","blood-pressure","bmi","pulse","oxygen"];var ia=o.indexOf(a),ib=o.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||(a<b?-1:1)});
+  // key metrics keep their own graphs, first on the tab
+  v.appendChild(quickWeight());
+  chartHead(v,"Key metrics");
+  var grid=h("div",{class:"chartgrid"});KEY_METRICS.filter(function(m){return by_[m]}).forEach(function(m){grid.appendChild(metricCard(m,by_,true))});v.appendChild(grid);
+  fitnessCard(v);
+  bodyMeasures(v,by_);
+  if(SLEEP.length){
+    var sl=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:"Sleep"}),h("span",{class:"sub",text:"nights and naps, from the Sleep Log"})])]),"sleep",true);
+    sl.appendChild(sleepGraphs(false));
+    sl.appendChild(h("p",{class:"sub",style:"margin:8px 0 0"},[h("a",{href:"#sleep",text:"Open the Sleep Log"})]));
+    v.appendChild(sl);
+  }
+  // everything with a reference range shares one chart, filtered
+  var cands=names.filter(function(m){return KEY_METRICS.indexOf(m)<0&&refOf(by_[m])}),refs={};cands.forEach(function(m){refs[m]=refOf(by_[m])});
+  if(cands.length){
+    if(!SELM||!SELM.some(function(m){return cands.indexOf(m)>=0})){
+      var ranked=cands.map(function(m){var l=by_[m].slice().sort(function(a,b){return pdate(b)-pdate(a)})[0];return[m,Math.abs(posOf(l.value,refs[m])-50)]}).filter(function(x){return x[1]>=40}).sort(function(a,b){return b[1]-a[1]}).map(function(x){return x[0]}).slice(0,6);
+      SELM=ranked.length?ranked:["bun","creatinine","egfr","uric-acid"].filter(function(m){return cands.indexOf(m)>=0});
+      if(!SELM.length)SELM=cands.slice(0,4);
+    }
+    SELM=SELM.filter(function(m){return cands.indexOf(m)>=0}).slice(0,6);
+    var card=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:"Results against normal ranges"}),h("span",{class:"sub",text:"each result plotted as its position in its own reference range"})])]),"ranges",true);
+    var gchips=h("div",{class:"fchips"},[h("span",{class:"sub",style:"margin:0 4px 0 0",text:"Show"})]);
+    groupedMetrics(cands).forEach(function(g){var sel_=g[1].slice(0,6),on=sel_.length===SELM.length&&sel_.every(function(m){return SELM.indexOf(m)>=0});
+      gchips.appendChild(h("button",{class:on?"on":"",text:g[0],onclick:function(){SELM=sel_;saveSel();render()}}))});
+    card.appendChild(gchips);
+    var legend=h("div",{style:"margin:2px 0 6px"});
+    SELM.forEach(function(m,i){legend.appendChild(h("span",{class:"pill"},[h("i",{class:"swatch",style:"background:"+SERIES[i]}),mlabel(m),h("button",{"aria-label":"Remove "+mlabel(m),text:"✕",onclick:function(){SELM=SELM.filter(function(x){return x!==m});saveSel();render()}})]))});
+    card.appendChild(legend);
+    var pick=h("details",{class:"pick"},[h("summary",{text:"Choose measurements (up to 6)"})]),pg=h("div",{class:"pickgrid"});
+    cands.forEach(function(m){var cb=h("input",{type:"checkbox"});cb.checked=SELM.indexOf(m)>=0;cb.disabled=!cb.checked&&SELM.length>=6;
+      cb.onchange=function(){SELM=cb.checked?SELM.concat([m]):SELM.filter(function(x){return x!==m});saveSel();render()};pg.appendChild(h("label",{},[cb,mlabel(m)]))});
+    pick.appendChild(pg);card.appendChild(pick);
+    var series=SELM.map(function(m,i){return{key:m,name:mlabel(m),color:SERIES[i],pts:by_[m].filter(inRange).map(function(e){return{date:e.date,approx:e.approx,raw:e.value,unit:e.unit,pos:posOf(e.value,refs[m])}})}});
+    card.appendChild(multiChart(series));
+    card.appendChild(h("p",{class:"sub",style:"margin:6px 0 0",text:"0% is the low end of the reference range and 100% the high end. Hover a dot for the real value. Reference ranges come from the lab report."}));
+    v.appendChild(card);
+  }
+  // everything else: one compact tile per measurement, grouped. Click a tile for its full graph and table.
+  var rest=names.filter(function(m){return KEY_METRICS.indexOf(m)<0});
+  if(rest.length)v.appendChild(compactMetrics(rest,by_));
+  // logging a new reading
+  var f={metric:sel(names.concat(["other"]),names[0]||"weight",{other:"Other (type a name)"}),name:h("input",{type:"text",placeholder:"e.g. resting-heart-rate"}),
+    val:h("input",{type:"text",inputmode:"decimal",placeholder:"value"}),val2:h("input",{type:"text",inputmode:"decimal",placeholder:"lower BP number"}),
+    unit:h("input",{type:"text",maxlength:"20"}),date:h("input",{type:"date",value:todayStr()}),approx:h("input",{type:"checkbox"})};
+  var msg=h("div"),n2=h("div",{},[h("label",{text:"Second number (blood pressure: the lower one)"}),f.val2]),nm=h("div",{style:"display:none"},[h("label",{text:"New metric name"}),f.name]);
+  function sync(){var m=f.metric.value;n2.style.display=m==="blood-pressure"?"":"none";nm.style.display=m==="other"?"":"none";f.unit.value=METRIC_UNIT[m]||(by_[m]&&by_[m][0].unit)||f.unit.value}
+  f.metric.onchange=sync;sync();
+  v.appendChild(foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:"Add a metric"}),h("span",{class:"sub",text:"log a reading for anything not listed above"})]),h("div",{style:"padding:8px 0 0"},[
+    h("div",{class:"row"},[h("div",{},[h("label",{text:"What"}),f.metric]),nm,h("div",{},[h("label",{text:"Value"}),f.val]),n2,h("div",{},[h("label",{text:"Unit"}),f.unit]),h("div",{},[h("label",{text:"Date"}),f.date])]),
+    h("label",{},[f.approx," Date is approximate"]),
+    h("p",{},[h("button",{class:"primary",text:"Save measurement",onclick:function(){
+      var m=f.metric.value==="other"?f.name.value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""):f.metric.value,two=m==="blood-pressure"&&f.val2.value.trim()!=="";
+      var title=mlabel(m)+" "+f.val.value.trim()+(two?"/"+f.val2.value.trim():"")+(f.unit.value?" "+f.unit.value:"");
+      post("entries",{kind:"measurement",title:title,region:METRIC_REGION[m]||"General",date:f.date.value,approx:f.approx.checked,status:"past",thread:m,basis:"self-reported",metric:m,value:f.val.value,value2:two?f.val2.value:null,unit:f.unit.value})
+        .then(function(){say(msg,"Saved.",true);load()},function(e){say(msg,e.message)})}})]),msg])]),"addmetric",false));
+}
+
+
+/* ---------- body measurements: a quick entry form with how-to instructions ---------- */
+var SIDE="Same side every time, and measure both so you can see any difference. ";
+var BODY_GROUPS=[
+ ["Skinfolds (mm)",[
+  ["skinfold-triceps","Triceps","mm","Vertical fold on the back of the upper arm, on the midline, halfway between the bony point of the shoulder (acromion) and the point of the elbow (olecranon). Mark it with the arm bent, then let the arm hang loose and relaxed at your side."],
+  ["skinfold-biceps","Biceps","mm","Vertical fold on the front of the upper arm, on the midline over the belly of the biceps, 1 cm higher than the triceps mark. Arm hanging relaxed."],
+  ["skinfold-subscapular","Subscapular","mm","Diagonal fold (it follows the natural skin crease, running down and toward the spine side) 1 to 2 cm below the bottom point of the shoulder blade. If you cannot find it, raise your arm up behind your back and the shoulder blade stands out. Hard to do on yourself, so have someone else pinch it."],
+  ["skinfold-suprailiac","Suprailiac","mm","Diagonal fold 1 cm above the top of the hip bone (iliac crest), in line with the middle of the armpit. You may have to press firmly through the fat to find the bone first. Fold angles slightly down toward the front."]]],
+ ["Body fat",[
+  ["body-fat","Body fat (scale or DEXA)","%","Only for a reading from a smart scale or a DEXA scan. If you log all four skinfolds above, the app works out an estimate for you and saves it as body fat, so leave this empty. Smart scales: step on first thing in the morning, after the bathroom and before eating or drinking, with dry bare feet."]]],
+ ["Torso",[
+  ["neck","Neck","cm","Head level, looking forward, shoulders relaxed. Tape just below the Adam's apple, sloping slightly down at the front."],
+  ["shoulders","Shoulders","cm","Arms relaxed at your sides. Wrap the tape around the widest point of the shoulders and upper back, over the deltoids."],
+  ["chest","Chest","cm","Arms relaxed. Tape around the fullest part of the chest at nipple level, level at the back, after a normal breath out."],
+  ["underchest","Under chest","cm","Tape directly under the pecs and around the bottom of the rib cage, level at the back, after a normal breath out."],
+  ["stomach","Stomach","cm","Relaxed, breathe out normally and do not suck in. Tape level around the belly at its widest point, usually at or just below the navel."],
+  ["waist-hip-bone","Waist (hip bone)","cm","Measured at the top of the hip bone, where your pants usually sit. Find the bony point at the side of your hip (the iliac crest) with your fingers, then wrap the tape level around your body at that height, front and back. Stand relaxed, breathe out normally, do not suck in, snug but not squeezing. This sits lower than the navel, so it reads higher than the checkup clinic's waist (96 cm at the navel on 2026-07-13). Compare only with other readings taken the same way. Stomach is the navel-level measurement."],
+  ["hips","Hips","cm","Feet together. Tape around the widest part of the buttocks, level all the way round."]]],
+ ["Arms",[
+  ["arm-left","Upper arm, left","cm",SIDE+"Arm relaxed at your side. Halfway between the shoulder tip and the elbow, tape level around the arm."],
+  ["arm-right","Upper arm, right","cm",SIDE+"Arm relaxed at your side. Halfway between the shoulder tip and the elbow, tape level around the arm."],
+  ["arm-flexed-left","Flexed arm, left","cm","Raise the arm in front with the elbow bent and flex the biceps hard. Tape around the biggest point of the bulge."],
+  ["arm-flexed-right","Flexed arm, right","cm","Raise the arm in front with the elbow bent and flex the biceps hard. Tape around the biggest point of the bulge."],
+  ["forearm-left","Forearm, left","cm",SIDE+"Arm hanging relaxed. Tape around the thickest part, just below the elbow."],
+  ["forearm-right","Forearm, right","cm",SIDE+"Arm hanging relaxed. Tape around the thickest part, just below the elbow."]]],
+ ["Frame",[
+  ["wrist","Wrist","cm","Tape around the wrist just above the bony bump. Frame size does not change, so one reading is enough, but it helps to judge normal weight for your build."],
+  ["ankle","Ankle","cm","Tape around the narrowest part just above the ankle bone. Frame size, so one reading is enough."]]],
+ ["Legs",[
+  ["thigh-upper-left","Upper thigh, left","cm",SIDE+"Standing with weight on both feet. Tape just below the buttock crease, at the top of the thigh, level around the leg."],
+  ["thigh-upper-right","Upper thigh, right","cm",SIDE+"Standing with weight on both feet. Tape just below the buttock crease, at the top of the thigh, level around the leg."],
+  ["thigh-left","Mid thigh, left","cm",SIDE+"Standing with weight on both feet. Halfway between the hip crease and the top of the knee, tape level around the thigh."],
+  ["thigh-right","Mid thigh, right","cm",SIDE+"Standing with weight on both feet. Halfway between the hip crease and the top of the knee, tape level around the thigh."],
+  ["calf-left","Calf, left","cm",SIDE+"Standing with weight on both feet. Tape around the widest part of the calf."],
+  ["calf-right","Calf, right","cm",SIDE+"Standing with weight on both feet. Tape around the widest part of the calf."]]]];
+var BODY_FIELDS=[].concat.apply([],BODY_GROUPS.map(function(g){return g[1]}));
+
+/* ---------- the ... menu: spreadsheet export and print ---------- */
+function toolsMenu(){
+  var more=h("button",{text:"⋯","aria-label":"More",title:"More",style:"font-weight:700;padding:6px 12px"}),
+    menu=h("div",{class:"rmenu tmenu",style:"display:none"},[
+      h("button",{text:"Export spreadsheet",onclick:function(){location.href=API+"export.xlsx"}}),
+      h("button",{text:"Download backup",onclick:function(){location.href=API+"backup.zip"}}),
+      h("button",{text:"Restore backup…",onclick:function(){restorePicker()}}),
+      h("button",{text:"Print…",onclick:function(){printPicker()}})]);
+  more.onclick=function(ev){ev.stopPropagation();var open=menu.style.display!=="none";document.querySelectorAll(".rmenu").forEach(function(m){m.style.display="none"});menu.style.display=open?"none":"block"};
+  return h("span",{class:"ract",style:"align-items:center"},[more,menu]);
+}
+function printSections(){
+  var all=ENT,inGroup={},out=[];
+  METRIC_GROUPS.forEach(function(g){g[1].forEach(function(m){inGroup[m]=1})});
+  METRIC_GROUPS.forEach(function(g){var es=all.filter(function(e){return e.metric&&g[1].indexOf(e.metric)>=0});if(es.length)out.push({id:"m:"+g[0],part:"Measurements",label:g[0],entries:es,metrics:g[1]})});
+  var other=all.filter(function(e){return e.metric&&!inGroup[e.metric]&&e.metric.indexOf("lift-")!==0});
+  if(other.length)out.push({id:"m:other",part:"Measurements",label:"Other measurements",entries:other,metrics:[]});
+  var regions={};all.forEach(function(e){(regions[e.region]=regions[e.region]||[]).push(e)});
+  Object.keys(regions).sort().forEach(function(r){out.push({id:"r:"+r,part:"Records by body area (with its measurements)",label:r,entries:regions[r],region:true})});
+  if(WORK.length)out.push({id:"w",part:"Training and sleep",label:"Workout log",work:true,count:WORK.length});
+  if(ACT.length)out.push({id:"a",part:"Training and sleep",label:"Activities",act:true,count:ACT.length});
+  if(WELL.length)out.push({id:"wb",part:"Training and sleep",label:"Wellbeing",wb:true,count:WELL.length});
+  if(MEALS.length)out.push({id:"d",part:"Training and sleep",label:"Diet log",diet:true,count:MEALS.length});
+  if(SLEEP.length)out.push({id:"s",part:"Training and sleep",label:"Sleep log",sleep:true,count:SLEEP.length});
+  return out;
+}
+function printPicker(){
+  var secs=printSections(),checks={},since=h("input",{type:"date"}),body=[];
+  if(!secs.length){toast("There is nothing to print yet.");return}
+  var lastPart="",box;
+  secs.forEach(function(sc){
+    if(sc.part!==lastPart){lastPart=sc.part;body.push(h("div",{class:"sub",style:"margin:12px 0 4px;font-weight:600",text:sc.part}));box=h("div",{style:"display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px"});body.push(box)}
+    var cb=h("input",{type:"checkbox"});checks[sc.id]=cb;
+    box.appendChild(h("label",{style:"display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"},[cb,h("span",{text:sc.label+" ("+(sc.count||sc.entries.length)+")"})]));
+  });
+  function setAll(v){secs.forEach(function(sc){checks[sc.id].checked=v})}
+  var close=openModal("Print",[h("div",{class:"sub",text:"Tick what to include. It opens as a clean page you can print or save as a PDF."}),
+    h("div",{style:"display:flex;gap:8px;margin-top:10px"},[h("button",{text:"Select all",onclick:function(){setAll(true)}}),h("button",{text:"Clear",onclick:function(){setAll(false)}})])].concat(body,[
+    h("label",{style:"display:flex;gap:8px;align-items:center;margin-top:14px"},[h("span",{text:"Only since"}),since,h("span",{class:"sub",style:"margin:0",text:"(optional)"})]),
+    h("div",{style:"display:flex;justify-content:flex-end;margin-top:14px"},[h("button",{class:"primary",text:"Open to print",onclick:function(){
+      var chosen=secs.filter(function(sc){return checks[sc.id].checked});
+      if(!chosen.length){toast("Tick at least one thing to print.");return}
+      if(printDocument(chosen,since.value))close();else toast("The browser blocked the print page. Allow pop-ups for this site and try again.");
+    }})])]));
+}
+function printDocument(chosen,since){
+  function E(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function keep(d){return !since||(d||"")>=since}
+  function val(e){return e.value==null?"":(e.value2!=null?e.value+"/"+e.value2:e.value)+(e.unit?" "+e.unit:"")}
+  function table(head,rows){return "<table><thead><tr>"+head.map(function(x){return "<th>"+E(x)+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r){return "<tr>"+r.map(function(x){return "<td>"+E(x)+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table>"}
+  function byDate(a,b){return (a.date||"").localeCompare(b.date||"")}
+  var seen={},html="";
+  chosen.forEach(function(sc){
+    var part="";
+    if(sc.entries&&!sc.region){
+      var order=sc.metrics.length?sc.metrics:Object.keys(sc.entries.reduce(function(o,e){o[e.metric]=1;return o},{})).sort();
+      order.forEach(function(m){
+        var es=sc.entries.filter(function(e){return e.metric===m&&keep(e.date)}).sort(byDate);if(!es.length)return;
+        es.forEach(function(e){seen[e.id]=1});
+        part+="<h3>"+E(mlabel(m))+"</h3>"+table(["Date","Value","Notes"],es.map(function(e){return[fmt(e),val(e),e.details]}));
+      });
+    }else if(sc.region){
+      var es=sc.entries.filter(function(e){return !seen[e.id]&&keep(e.date)}).sort(byDate);
+      es.forEach(function(e){seen[e.id]=1});
+      if(es.length)part+=table(["Date","Type","Title","Status","Details"],es.map(function(e){return[fmt(e),e.kind,e.title,e.status==="unknown"?"":e.status,(e.metric?mlabel(e.metric)+": "+val(e)+(e.details?". ":""):"")+e.details]}));
+    }else if(sc.work){
+      var rows=[];WORK.slice().sort(byDate).forEach(function(w){if(keep(w.date))w.rows.forEach(function(r){rows.push([w.date,r.exercise,(r.weight_kg==null?"bodyweight":r.weight_kg+" kg")+" x "+r.sets+" sets x "+r.reps+" reps"])})});
+      if(rows.length)part+=table(["Date","Exercise","Load"],rows);
+    }else if(sc.act){
+      var ar=ACT.filter(function(a){return keep(a.date)}).sort(byDate).map(function(a){return[a.date,ACT_NAME[a.kind]||a.kind,a.duration_min==null?"":a.duration_min+" min",a.distance_m==null?"":a.distance_m+" m",a.intensity==null?"":a.intensity+"/10",a.notes]});
+      if(ar.length)part+=table(["Date","Type","Time","Distance","Intensity","Notes"],ar);
+    }else if(sc.wb){
+      var wr=WELL.filter(function(x){return keep(x.date)}).sort(byDate).map(function(x){return[x.date,x.mood+"/5",x.energy==null?"":x.energy+"/5",x.stress==null?"":x.stress+"/5",x.feelings.replace(/,/g,", "),x.note]});
+      if(wr.length)part+=table(["Date","Mood","Energy","Stress","Feelings","Note"],wr);
+    }else if(sc.diet){
+      var dr=MEALS.filter(function(x){return keep(x.date)}).sort(byDate).map(function(x){return[x.date,x.meal,x.what,x.calories!=null?x.calories+" kcal":x.est_calories!=null?"~"+x.est_calories+" kcal (est.)":"",x.protein_g!=null?x.protein_g+" g":x.est_protein_g!=null?"~"+x.est_protein_g+" g (est.)":""]});
+      if(dr.length)part+=table(["Date","Meal","What was eaten","Calories","Protein"],dr);
+    }else if(sc.sleep){
+      var sr=SLEEP.filter(function(x){return keep(x.date)}).sort(byDate).map(function(x){return[x.date,(x.nap?"Nap ":"")+x.bed_time+" to "+x.wake_time,(x.duration_min/60).toFixed(1)+" h",x.quality==null?"":x.quality+"/5",x.notes]});
+      if(sr.length)part+=table(["Date","Bed to wake","Slept","Quality","Notes"],sr);
+    }
+    if(part)html+="<h2>"+E(sc.label)+"</h2>"+part;
+  });
+  if(!html)html="<p>Nothing in the chosen sections"+(since?" since "+E(since):"")+".</p>";
+  var w=window.open("","_blank");if(!w)return false;
+  w.document.write("<!doctype html><meta charset=utf-8><title>Medical summary</title><style>body{font:13px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;max-width:820px;margin:24px auto;padding:0 16px}h1{margin:0 0 2px;font-size:22px}h2{margin:22px 0 4px;font-size:16px;border-bottom:2px solid #333;padding-bottom:2px}h3{margin:12px 0 3px;font-size:13px}.sub{color:#555;margin-bottom:6px}table{border-collapse:collapse;width:100%;margin-bottom:6px}th,td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}h2,h3{break-after:avoid}button{font:inherit;padding:6px 14px;margin:8px 0}@media print{.noprint{display:none}body{margin:0;max-width:none}}</style>"
+    +"<div class=noprint><button onclick=window.print()>Print or save as PDF</button></div><h1>Medical summary</h1><div class=sub>Printed "+E(todayStr())+(since?", entries since "+E(since):"")+"</div>"+html);
+  w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},300);
+  return true;
+}
+
+function toast(msg){var old=$("toast");if(old)old.remove();var t=h("div",{id:"toast",role:"status",text:msg});document.body.appendChild(t);setTimeout(function(){t.remove()},7000)}
+function analyzeButton(){
+  var st=ANA_STATE||{},run=st.last_run,when=run?run.at.replace("T"," ").replace("Z"," UTC"):"",
+    tip=st.running?"the AI is writing a new analysis.":st.stale?(run?st.changes+" new or changed item"+(st.changes===1?"":"s")+" since the last analysis ("+when+"). ":"No analysis has been written yet. ")+"Click to have the AI update the analysis for what changed, keeping the rest as it was, and fill in any missing calories, protein and meal costs in the Diet tab."+(st.ready===false?" Add your AI key in the Help tab first.":""):"The analysis is up to date. Last run "+when+".";
+  var b=h("button",{class:"tipbtn primary","data-tip":tip,"aria-label":"Analyze. "+tip,text:st.running?"Analyzing…":"Analyze"});
+  b.disabled=!st.stale||!!st.running;
+  b.onclick=function(){b.disabled=true;b.textContent="Analyzing…";post("analysis/run").then(function(){return load()},function(e){toast(e.message);return load()})};
+  return b;
+}
+var DW_MALE=[[20,1.1620,0.0630],[30,1.1631,0.0632],[40,1.1422,0.0544],[50,1.1620,0.0700],[999,1.1715,0.0779]]; // Durnin and Womersley, men, by age
+function bodyFatFromSkinfolds(sum,age){var r=DW_MALE.filter(function(x){return age<x[0]})[0],d=r[1]-r[2]*Math.log10(sum);return Math.round((495/d-450)*10)/10}
+function ageAt(dobIso,dateIso){var b=new Date(dobIso+"T00:00:00"),n=new Date((dateIso||todayStr())+"T00:00:00"),a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
+document.addEventListener("click",function(ev){document.querySelectorAll(".card.mini>details[open]").forEach(function(d){if(!d.contains(ev.target))d.open=false})});
+var FOLD={};try{FOLD=JSON.parse(localStorage.getItem("mpFold")||"{}")}catch(e){}
+function foldKeep(d,key,defOpen){ // a collapsible card that remembers whether it was open
+  d.open=FOLD[key]===undefined?defOpen:!!FOLD[key];
+  d.addEventListener("toggle",function(){FOLD[key]=d.open;try{localStorage.setItem("mpFold",JSON.stringify(FOLD))}catch(e){}});return d}
+function bodyMeasures(v,by_){
+  function last(m){return (by_[m]||[]).slice().sort(function(a,b){return pdate(b)-pdate(a)})[0]}
+  var unit="cm";try{if(localStorage.getItem("mpBodyUnit")==="in")unit="in"}catch(e){}
+  var date=h("input",{type:"date",value:todayStr()}),inputs={},labels={},msg=h("div");
+  var usel=sel(["cm","in"],unit,{cm:"Centimeters (cm)","in":"Inches (in)"});usel.style.width="auto";
+  function isLen(f){return f[2]==="cm"}
+  function show(){unit=usel.value;try{localStorage.setItem("mpBodyUnit",unit)}catch(e){}
+    BODY_FIELDS.forEach(function(f){var l=last(f[0]),u=isLen(f)?unit:f[2];labels[f[0]].textContent=f[1]+" ("+u+")";
+      var lv=l?(isLen(f)&&unit==="in"?Math.round(l.value/2.54*10)/10:num(l.value)):null;inputs[f[0]].placeholder=l?"last "+lv:"-";inputs[f[0]].title=l&&l.date?"Last reading "+l.date:""})}
+  var grid=h("div");
+  BODY_GROUPS.forEach(function(g){grid.appendChild(h("h3",{text:g[0],style:"margin:10px 0 4px"}));
+    var gg=h("div",{class:"bgrid"});g[1].forEach(function(f){inputs[f[0]]=h("input",{type:"text",inputmode:"decimal"});labels[f[0]]=h("label");gg.appendChild(h("div",{},[labels[f[0]],inputs[f[0]]]))});grid.appendChild(gg)});
+  var SKIN=["skinfold-triceps","skinfold-biceps","skinfold-subscapular","skinfold-suprailiac"],dobE=latest("dob"),skinNote=h("p",{class:"sub",style:"margin:6px 0"});
+  function skinSum(){var vals=SKIN.map(function(m){return parseFloat(inputs[m].value)});return vals.every(function(x){return x>0})?vals.reduce(function(a,b){return a+b},0):null}
+  function skinPreview(){var sm=skinSum(),n=SKIN.filter(function(m){return inputs[m].value.trim()!==""}).length;
+    if(sm&&dobE){var age=ageAt(dobE.date,date.value);skinNote.textContent="Sum "+num(sm)+" mm. Estimated body fat about "+bodyFatFromSkinfolds(sm,age)+"% (Durnin and Womersley, men aged "+age+"). Saving will log the sum and this estimate."}
+    else skinNote.textContent=n?"Enter all four sites to get a sum and a body fat estimate.":"Take each site 2 or 3 times and enter the average. All four give a sum in mm and a body fat estimate."}
+  SKIN.forEach(function(m){inputs[m].oninput=skinPreview});date.onchange=skinPreview;skinPreview();
+  usel.onchange=show;show();
+  function lv(m){var l=ENT.filter(function(e){return e.metric===m&&e.value!=null&&e.date}).sort(function(a,b){return pdate(b)-pdate(a)})[0];return l?parseFloat(l.value):null}
+  var calc=h("div",{class:"fchips",style:"margin:8px 0"});
+  (function(){var w=lv("waist-hip-bone")||lv("waist"),hp=lv("hips"),ht=lv("height"),kg=lv("weight"),bf=lv("body-fat"),parts=[];
+    if(w&&hp)parts.push(["Waist to hip",(w/hp).toFixed(2),"under 0.90 is the usual healthy line for men. Uses your waist at the hip bone, which reads a little higher than a navel-level waist"]);
+    if(w&&ht)parts.push(["Waist to height",(w/ht).toFixed(2),"under 0.50 is the usual goal. Uses your waist at the hip bone"]);
+    if(kg&&bf!=null)parts.push(["Lean mass",(kg*(1-bf/100)).toFixed(1)+" kg","weight minus fat, using your latest logged body fat"]);
+    parts.forEach(function(p){calc.appendChild(h("span",{class:"pill",title:p[2]},[p[0]+": ",h("b",{text:p[1]})]))})})();
+  var how=h("details",{class:"pick"},[h("summary",{text:"How to measure each one"}),h("div",{style:"padding:0 14px 10px"},[
+    h("p",{class:"sub",text:"For all of them: measure in the morning, before eating, in the same state each time, on bare skin or thin clothes. Keep the tape level, snug and not squeezing. Take each one twice and write down the average. Compare readings only with the same method."}),
+    h("p",{style:"margin:6px 0"},[h("b",{text:"Skinfold technique: "}),"Use a proper caliper (Harpenden, Slim Guide or Lange; cheap plastic ones are rough) and measure the right side. Measure in the morning before training, because exercise and hydration change the folds. Mark each site with a pen. Pinch the skin and the fat under it, about 1 cm away from the mark, and pull it away from the muscle. Put the caliper tips on the mark and let the full spring pressure act. Read the dial about 2 seconds after you release. Do the four sites in rotation, 2 or 3 times each, and use the average (repeat readings should agree within 1 to 2 mm). The sum of the four, in mm, is the number to track. The body fat percentage is an estimate that is typically off by 3 to 5 points, but the same method used the same way shows real change. Triceps, subscapular and suprailiac are hard to pinch on yourself, so have someone else do it, or ask a trainer."])]
+    .concat(BODY_FIELDS.filter(function(f,i,a){return a.findIndex(function(x){return x[3]===f[3]})===i}).map(function(f){return h("p",{style:"margin:6px 0"},[h("b",{text:f[1].replace(", left","").replace(", right","")+": "}),f[3]])})))]);
+  var card=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:"Body measurements"}),h("span",{class:"sub",text:"fill in only what you measured today"})]),
+    h("div",{class:"row",style:"margin-top:8px"},[h("div",{},[h("label",{text:"Date"}),date]),h("div",{},[h("label",{text:"Length units"}),usel])]),h("div",{style:"margin-top:8px"},[grid]),skinNote,calc,
+    h("p",{},[h("button",{class:"primary",text:"Save measurements",onclick:function(){
+      var todo=BODY_FIELDS.filter(function(f){return inputs[f[0]].value.trim()!==""});
+      if(!todo.length){say(msg,"Type at least one measurement.");return}
+      var bad=todo.filter(function(f){return !isFinite(parseFloat(inputs[f[0]].value))});
+      if(bad.length){say(msg,"Check the number for "+bad[0][1]+".");return}
+      var extra=[],sm=skinSum();
+      if(sm&&dobE&&!inputs["body-fat"].value.trim()){var est=bodyFatFromSkinfolds(sm,ageAt(dobE.date,date.value));
+        extra.push({kind:"measurement",title:"Skinfold sum "+num(sm)+" mm",region:"General",date:date.value,status:"past",thread:"skinfold-sum",basis:"self-reported",metric:"skinfold-sum",value:String(sm),unit:"mm",details:"Sum of triceps, biceps, subscapular and suprailiac skinfolds."});
+        extra.push({kind:"measurement",title:"Body fat "+est+"% (skinfold estimate)",region:"General",date:date.value,status:"past",thread:"body-fat",basis:"self-reported",metric:"body-fat",value:String(est),unit:"%",details:"Estimated from the four skinfolds with the Durnin and Womersley equation for men aged "+ageAt(dobE.date,date.value)+". Typically off by 3 to 5 points, so watch the trend."})}
+      else if(sm)extra.push({kind:"measurement",title:"Skinfold sum "+num(sm)+" mm",region:"General",date:date.value,status:"past",thread:"skinfold-sum",basis:"self-reported",metric:"skinfold-sum",value:String(sm),unit:"mm",details:"Sum of triceps, biceps, subscapular and suprailiac skinfolds."});
+      Promise.all(extra.map(function(b){return post("entries",b)}).concat(todo.map(function(f){var raw=parseFloat(inputs[f[0]].value),val=isLen(f)&&unit==="in"?Math.round(raw*2.54*10)/10:raw;
+        return post("entries",{kind:"measurement",title:f[1]+" "+num(val)+" "+f[2],region:"General",date:date.value,status:"past",thread:f[0],basis:"self-reported",metric:f[0],value:String(val),unit:f[2],
+          details:isLen(f)&&unit==="in"?"Entered as "+num(raw)+" in and stored in cm.":""})})))
+        .then(function(){say(msg,"Saved "+todo.length+" measurement"+(todo.length>1?"s":"")+(unit==="in"?" (stored in cm)":"")+".",true);load()},function(e){say(msg,e.message)})}})]),msg,how]),"body",true);
+  v.appendChild(card);
+}
+
+/* ---------- weightlifting: the workout log and graphs of bests over time ---------- */
+var COMMON_EX=["Bench press","Squat","Deadlift","Overhead press","Barbell row","Lat pulldown","Pull-up","Bicep curl","Tricep pushdown","Leg press","Romanian deadlift","Dumbbell press","Dip","Leg curl"];
+function wsum(w){return w.rows.map(function(r){return r.exercise+" "+(r.weight_kg==null?"bodyweight":num(r.weight_kg)+" kg")+" × "+r.reps+(r.sets>1?" × "+r.sets:"")}).join(" · ")}
+function vWorkouts(v){
+  var LOG_KINDS=[["weights","Weights"],["run","Running"],["muay","Muay thai"],["swim","Swimming"],["cycle","Cycling"]];
+  v.appendChild(h("div",{style:"margin:6px 0 2px"},[h("div",{class:"seg",role:"group","aria-label":"What to log"},LOG_KINDS.map(function(k){
+    return h("button",{class:k[0]===LOGKIND?"on":"",text:k[1],onclick:function(){LOGKIND=k[0];EDIT_ACT=null;render()}})}))]));
+  if(LOGKIND!=="weights"){activityForm(v);recentActivities(v);return}
+  var editing=null,today=todayStr();
+  var date=h("input",{type:"date",value:today}),unit=sel(["kg","lb"],"kg"),notes=h("input",{type:"text",maxlength:"500",placeholder:"Optional notes"}),rowsBox=h("div"),msg=h("div");
+  var dl=h("datalist",{id:"exlist"}),names={};COMMON_EX.forEach(function(n){names[n]=1});WORK.forEach(function(w){w.rows.forEach(function(r){names[r.exercise]=1})});
+  Object.keys(names).forEach(function(n){dl.appendChild(h("option",{value:n}))});
+  function addRow(init){
+    var ex=h("input",{type:"text",list:"exlist",placeholder:"Exercise",maxlength:"60",value:init?init.exercise:""}),
+      w=h("input",{type:"text",inputmode:"decimal",placeholder:"Weight",value:init&&init.weight_kg!=null?String(init.weight_kg):""}),
+      reps=h("input",{type:"text",inputmode:"numeric",placeholder:"Reps",value:init?String(init.reps):""}),
+      sets=h("input",{type:"text",inputmode:"numeric",placeholder:"Sets",value:init?String(init.sets):"1"}),
+      rm=h("button",{text:"✕","aria-label":"Remove this line",onclick:function(){if(rowsBox.children.length>1)row.remove()}});
+    var row=h("div",{class:"setrow"},[ex,w,reps,sets,rm]);rowsBox.appendChild(row);return row;
+  }
+  function reset(){editing=null;title.textContent="Log a workout";save.textContent="Save workout";date.value=today;notes.value="";unit.value="kg";rowsBox.innerHTML="";addRow();addRow();cancel.style.display="none";del.style.display="none"}
+  var title=h("h2",{text:"Log a workout"}),save=h("button",{class:"primary",text:"Save workout",style:SMALLBTN}),cancel=h("button",{text:"Cancel",style:"display:none"}),del=h("button",{class:"danger",text:"Delete",style:"display:none"});
+  save.onclick=function(){
+    var f=unit.value==="lb"?0.45359237:1,rows=[],bad=null;
+    Array.prototype.forEach.call(rowsBox.children,function(r){
+      var i=r.querySelectorAll("input"),ex=i[0].value.trim();if(!ex&&!i[1].value.trim()&&!i[2].value.trim())return;
+      var wv=i[1].value.trim()===""?null:Math.round(parseFloat(i[1].value)*f*100)/100;
+      if(!ex||(wv!==null&&isNaN(wv))){bad="Each line needs an exercise and a numeric weight (or leave the weight empty for bodyweight).";return}
+      rows.push({exercise:ex,weight_kg:wv,reps:i[2].value,sets:i[3].value||1});
+    });
+    if(bad)return say(msg,bad);if(!rows.length)return say(msg,"Add at least one exercise.");
+    (editing?post("workouts/"+editing,{date:date.value,notes:notes.value,rows:rows}):post("workouts",{date:date.value,notes:notes.value,rows:rows}))
+      .then(function(){say(msg,"Saved.",true);reset();return load()},function(e){say(msg,e.message)});
+  };
+  cancel.onclick=function(){reset();say(msg,"")};
+  del.onclick=function(){if(editing&&confirm("Hide this workout? It can be restored later."))post("workouts/"+editing+"/delete").then(function(){reset();return load()})};
+  v.appendChild(h("div",{class:"card"},[title,
+    h("div",{class:"row"},[h("div",{},[h("label",{text:"Date"}),date]),h("div",{},[h("label",{text:"Weights are in"}),unit]),h("div",{style:"flex:2"},[h("label",{text:"Notes"}),notes])]),
+    h("div",{class:"setrow",style:"margin-top:10px"},["Exercise","Weight","Reps","Sets"].map(function(x){return h("span",{class:"sub",style:"margin:0",text:x})}).concat([h("span")])),
+    rowsBox,dl,
+    h("p",{class:"row",style:"margin-top:8px"},[h("button",{text:"+ Add exercise",style:"flex:0 0 auto",onclick:function(){addRow()}}),save,cancel,del]),msg]));
+  reset();
+  var recent=h("div",{class:"card"},[h("h2",{text:"Recent workouts"})]);
+  if(!WORK.length)recent.appendChild(h("div",{class:"empty",text:"No workouts yet. Log the first one above."}));
+  WORK.slice(0,60).forEach(function(w){
+    recent.appendChild(h("div",{class:"item",tabindex:"0",onclick:function(){
+      editing=w.id;title.textContent="Edit workout";save.textContent="Save changes";date.value=w.date;notes.value=w.notes;unit.value="kg";rowsBox.innerHTML="";w.rows.forEach(addRow);cancel.style.display="";del.style.display="";say(msg,"");title.scrollIntoView({behavior:"smooth",block:"start"})}},
+      [h("div",{class:"date",text:w.date}),h("div",{style:"flex:1"},[h("div",{class:"title",text:wsum(w)}),w.notes?h("div",{class:"desc",text:w.notes}):null])]))});
+  v.appendChild(recent);
+  recentActivities(v);
+}
+
+/* ---------- running, bag work, shadow boxing and swimming ---------- */
+var SMALLBTN="flex:0 0 auto;min-width:0;width:auto;padding:5px 14px;font-size:13px";
+var ACT_NAME={run:"Running","heavy-bag":"Muay thai heavy bag","shadow-boxing":"Muay thai shadow boxing",swim:"Swimming",cycle:"Cycling"};
+var INTENSITY=["very easy","easy","light","comfortable","moderate","somewhat hard","hard","very hard","near max","all-out"];
+function fmtMin(m){var t=Math.round(m*60),h_=Math.floor(t/3600),mm=Math.floor(t%3600/60),ss=t%60;return h_?h_+":"+(mm<10?"0":"")+mm+":"+(ss<10?"0":"")+ss:mm+":"+(ss<10?"0":"")+ss}
+function parseMin(t){t=String(t||"").trim();if(!t)return null;if(t.indexOf(":")<0){var x=parseFloat(t);return isNaN(x)?NaN:x}
+  var p=t.split(":").map(parseFloat);if(p.some(isNaN)||p.length>3)return NaN;return p.length===3?p[0]*60+p[1]+p[2]/60:p[0]+p[1]/60}
+function fmtDist(m){return m>=1000?num(Math.round(m/10)/100)+" km":num(m)+" m"}
+function paceOf(a){if(!a.duration_min||!a.distance_m)return null;return a.kind==="swim"?a.duration_min/(a.distance_m/100):a.duration_min/(a.distance_m/1000)}
+function speedOf(a){return a.duration_min&&a.distance_m?a.distance_m/1000/(a.duration_min/60):null}
+function asum(a){
+  var bits=[];
+  if(a.distance_m)bits.push(fmtDist(a.distance_m));
+  if(a.rounds&&a.round_min)bits.push(a.rounds+" rounds × "+num(a.round_min)+" min");
+  else if(a.duration_min)bits.push(a.distance_m?"in "+fmtMin(a.duration_min):num(Math.round(a.duration_min*10)/10)+" min");
+  if(a.kind==="cycle"){var sp=speedOf(a);if(sp)bits.push("("+num(Math.round(sp*10)/10)+" km/h)")}
+  else{var pc=paceOf(a);if(pc)bits.push("("+fmtMin(pc)+(a.kind==="swim"?" per 100 m":" per km")+")")}
+  if(a.intensity)bits.push("· intensity "+a.intensity+" "+INTENSITY[a.intensity-1]);
+  if(a.avg_hr)bits.push("· "+a.avg_hr+" bpm avg");
+  return ACT_NAME[a.kind]+" "+bits.join(" ");
+}
+function uiKind(k){return k==="heavy-bag"||k==="shadow-boxing"?"muay":k} // heavy bag and shadow boxing are one log type, kept as two kinds in the data
+function activityForm(v){
+  var kind=LOGKIND,e=EDIT_ACT&&uiKind(EDIT_ACT.kind)===kind?EDIT_ACT:null,today=todayStr(),msg=h("div"),boxing=kind==="muay";
+  var f={date:h("input",{type:"date",value:e?e.date:today}),time:h("input",{type:"text",inputmode:"decimal",placeholder:"28:30 or 28.5",value:e&&e.duration_min&&!(e.rounds&&e.round_min&&Math.abs(e.rounds*e.round_min-e.duration_min)<0.01)?fmtMin(e.duration_min):""}),
+    dist:h("input",{type:"text",inputmode:"decimal",placeholder:"distance"}),du:sel(kind==="swim"?["m","yd","km"]:["km","mi"],kind==="swim"?"m":"km"),
+    rounds:h("input",{type:"text",inputmode:"numeric",placeholder:"rounds",value:e&&e.rounds?String(e.rounds):""}),rmin:h("input",{type:"text",inputmode:"decimal",placeholder:"minutes each",value:e&&e.round_min?String(e.round_min):""}),
+    hr:h("input",{type:"text",inputmode:"numeric",placeholder:"optional",value:e&&e.avg_hr?String(e.avg_hr):""}),notes:h("input",{type:"text",maxlength:"500",placeholder:"Optional notes",value:e?e.notes:""})};
+  f.type=sel(["heavy-bag","shadow-boxing"],e?e.kind:(ACT.filter(function(a){return uiKind(a.kind)==="muay"})[0]||{kind:"heavy-bag"}).kind,{"heavy-bag":"Heavy bag","shadow-boxing":"Shadow boxing"});
+  f.int=h("select",{},[h("option",{value:"",text:"-"})].concat(INTENSITY.map(function(t,i){return h("option",{value:String(i+1),text:(i+1)+" · "+t})})));f.int.value=e&&e.intensity?String(e.intensity):"";
+  if(e&&e.distance_m){var back=f.du.value==="km"?1000:f.du.value==="yd"?0.9144:f.du.value==="mi"?1609.344:1;f.dist.value=String(Math.round(e.distance_m/back*100)/100)}
+  var mid=(e&&e.detail||"").split(", ");
+  f.d1=kind==="run"?sel(["Road","Treadmill","Trail","Track","Elliptical"],mid[0]||"Road"):kind==="cycle"?sel(["Road","Mountain","Gravel","Indoor or trainer","Commute"],mid[0]||"Road"):kind==="swim"?sel(["Freestyle","Butterfly","Backstroke","Breaststroke","Mixed"],mid[0]||"Freestyle"):h("input",{type:"text",list:"focuslist",maxlength:"80",placeholder:"What you worked on (optional)",value:e?e.detail:""});
+  f.d2=kind==="swim"?sel(["25 m pool","50 m pool","25 yd pool","Open water"],mid[1]||"25 m pool"):null;
+  f.du.style.cssText="flex:0 0 76px;min-width:0";f.dist.style.minWidth="0";
+  var total=h("span",{class:"sub",style:"margin:0 0 6px"});
+  function upd(){var r=parseFloat(f.rounds.value),m=parseFloat(f.rmin.value);total.textContent=r>0&&m>0?"Total "+num(r*m)+" min":""}
+  f.rounds.oninput=f.rmin.oninput=upd;upd();
+  function L(t,n,st){return h("div",{style:st||""},[h("label",{text:t}),n])}
+  var rows=[L("Date",f.date)];
+  if(kind==="run"||kind==="swim"||kind==="cycle")rows.push(L("Distance",h("div",{class:"row",style:"flex-wrap:nowrap"},[f.dist,f.du])),L("Time",f.time),L(kind==="run"?"Surface":kind==="cycle"?"Type":"Stroke",f.d1));
+  if(kind==="swim")rows.push(L("Pool",f.d2));
+  if(boxing)rows.push(L("Type",f.type),L("Rounds",f.rounds),L("Minutes per round",f.rmin),L("Focus",f.d1),L("Time (only if not rounds)",f.time));
+  rows.push(L("Intensity",f.int),L("Average heart rate",f.hr),L("Notes",f.notes,"flex:2"));
+  var save=h("button",{class:"primary",text:e?"Save changes":"Save session",style:SMALLBTN}),del=h("button",{class:"danger",text:"Delete",style:e?SMALLBTN:"display:none"}),cancel=h("button",{text:"Cancel",style:e?SMALLBTN:"display:none"});
+  save.onclick=function(){
+    var t=parseMin(f.time.value);if(isNaN(t))return say(msg,"The time must look like 28:30 or 28.5 (minutes).");
+    var d=null;if(f.dist.value.trim()!==""){var x=parseFloat(f.dist.value);if(isNaN(x))return say(msg,"The distance must be a number.");
+      d=Math.round(x*({km:1000,mi:1609.344,m:1,yd:0.9144}[f.du.value])*10)/10}
+    var detail=kind==="swim"?f.d1.value+", "+f.d2.value:f.d1.value;
+    var body={kind:boxing?f.type.value:kind,date:f.date.value,duration_min:t,distance_m:d,intensity:f.int.value||null,rounds:boxing&&f.rounds.value.trim()?f.rounds.value:null,round_min:boxing&&f.rmin.value.trim()?f.rmin.value:null,avg_hr:f.hr.value.trim()||null,detail:detail,notes:f.notes.value};
+    if(boxing&&body.rounds&&body.round_min)body.duration_min=null;
+    (e?post("activities/"+e.id,body):post("activities",body)).then(function(){EDIT_ACT=null;say(msg,"Saved.",true);return load()},function(er){say(msg,er.message)})};
+  cancel.onclick=function(){EDIT_ACT=null;render()};
+  del.onclick=function(){if(e&&confirm("Hide this session? It can be restored later."))post("activities/"+e.id+"/delete").then(function(){EDIT_ACT=null;return load()})};
+  var dl=h("datalist",{id:"focuslist"},["Kicks and knees","Combinations","Clinch and elbows","Power","Speed and footwork","Conditioning"].map(function(x){return h("option",{value:x})}));
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:(e?"Edit ":"Log ")+(kind==="muay"?"muay thai":ACT_NAME[kind].toLowerCase())}),h("div",{class:"row",style:"margin-top:6px"},rows),dl,total,
+    h("p",{class:"row",style:"margin-top:8px"},[save,cancel,del]),msg]));
+}
+function recentActivities(v){
+  var card=h("div",{class:"card"},[h("h2",{text:"Recent activity sessions"})]);
+  if(!ACT.length){card.appendChild(h("div",{class:"empty",text:"No running, cycling, muay thai or swimming logged yet. Pick one above."}));v.appendChild(card);return}
+  ACT.slice(0,40).forEach(function(a){card.appendChild(h("div",{class:"item",tabindex:"0",onclick:function(){LOGKIND=uiKind(a.kind);EDIT_ACT=a;render();window.scrollTo(0,0)},onkeydown:function(ev){if(ev.key==="Enter")this.click()}},
+    [h("div",{class:"date",text:a.date}),h("div",{style:"flex:1"},[h("div",{class:"title",text:asum(a)}),a.detail||a.notes?h("div",{class:"desc",text:[a.detail,a.notes].filter(Boolean).join(" · ")}):null])]))});
+  v.appendChild(card);
+}
+function vActivity(v){
+  if(!ACT.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"Nothing to graph yet. Log a run, ride, muay thai session or swim on the Workout log tab."})]));return}
+  var cutoff=Date.now()-30*864e5,recent=ACT.filter(function(a){return Date.parse(a.date)>=cutoff}),tiles=h("div",{class:"grid"});
+  ["run","cycle","swim","muay"].forEach(function(k){var l=recent.filter(function(a){return uiKind(a.kind)===k}),dist=l.reduce(function(s,a){return s+(a.distance_m||0)},0),mins=l.reduce(function(s,a){return s+(a.duration_min||0)},0);
+    tiles.appendChild(h("div",{class:"stat"},[h("b",{text:l.length?(dist?fmtDist(dist):Math.round(mins)+" min"):"0"}),h("span",{text:(k==="muay"?"Muay thai":ACT_NAME[k])+" · "+l.length+" session"+(l.length===1?"":"s")+", last 30 days"})]))});
+  v.appendChild(h("div",{class:"card"},[tiles]));
+  chartHead(v,"Graphs");
+  var grid=h("div",{class:"chartgrid"});
+  function chart(title,kind,fn,unit,fmt,note){
+    var pts=ACT.filter(function(a){return kind==="muay"?uiKind(a.kind)==="muay":a.kind===kind}).map(function(a){var x=fn(a);return x==null?null:{date:a.date,value:x}}).filter(Boolean).sort(function(a,b){return pdate(a)-pdate(b)}),inr=pts.filter(inRange),
+      last=pts[pts.length-1];if(!pts.length)return;var card=h("div",{class:"card mini"},[h("h2",{text:title}),last?h("div",{},[h("span",{class:"big",text:(fmt||num)(last.value)+" "+unit}),h("span",{class:"sub",text:"  "+last.date+(note?" · "+note:"")})]):null]);
+    if(inr.length>1)card.appendChild(lineChart(inr,false,unit,{compact:true,fmt:fmt}));
+    else card.appendChild(h("p",{class:"sub",text:pts.length>1?inr.length+" of "+pts.length+" sessions fall in this time range. Pick a longer range.":""}));
+    grid.appendChild(card);
+  }
+  var pace=function(a){var p=paceOf(a);return p&&a.kind==="run"?p:null};
+  chart("Run pace","run",pace,"min/km",fmtMin,"lower is faster");
+  chart("Run distance","run",function(a){return a.distance_m?a.distance_m/1000:null},"km");
+  chart("Swim pace","swim",function(a){return paceOf(a)},"per 100 m",fmtMin,"lower is faster");
+  chart("Swim distance","swim",function(a){return a.distance_m},"m");
+  chart("Cycling speed","cycle",function(a){var x=speedOf(a);return x?Math.round(x*10)/10:null},"km/h",null,"higher is faster");
+  chart("Cycling distance","cycle",function(a){return a.distance_m?a.distance_m/1000:null},"km");
+  chart("Muay thai time","muay",function(a){return a.duration_min},"min");
+  chart("Muay thai intensity","muay",function(a){return a.intensity},"out of 10");
+  v.appendChild(grid);
+}
+function e1(w,reps){return reps===1?w:w*(1+reps/30)} // Epley, only trusted up to about 12 reps
+function liftSeries(){
+  var ex={};
+  WORK.forEach(function(w){w.rows.forEach(function(r){
+    if(r.weight_kg==null||r.weight_kg<=0)return;
+    var o=ex[r.key]=ex[r.key]||{key:r.key,name:r.exercise,days:{},sessions:{}},d=o.days[w.date]=o.days[w.date]||{date:w.date,approx:false,e:0,hv:0};
+    o.sessions[w.date]=1;d.hv=Math.max(d.hv,r.weight_kg);if(r.reps<=12)d.e=Math.max(d.e,e1(r.weight_kg,r.reps));
+  })});
+  ENT.filter(function(e){return e.kind==="best"&&e.metric&&e.metric.indexOf("lift-")===0&&e.value!=null&&e.date}).forEach(function(e){
+    var key=e.metric.slice(5),kg=e.unit==="lb"?e.value*0.45359237:e.value,m=e.title.match(/(\d+)\s*reps?/i),reps=m?+m[1]:1,
+      name=e.title.replace(/,?\s*\d+\s*reps?.*$/i,"").replace(/,?\s*1 rep max/i,""),
+      o=ex[key]=ex[key]||{key:key,name:name,days:{},sessions:{}},d=o.days[e.date]=o.days[e.date]||{date:e.date,approx:e.approx,e:0,hv:0};
+    d.hv=Math.max(d.hv,kg);d.e=Math.max(d.e,e1(kg,reps));d.approx=e.approx;
+  });
+  return Object.keys(ex).map(function(k){
+    var o=ex[k],days=Object.keys(o.days).map(function(d){return o.days[d]}).filter(function(d){return d.e>0}).sort(function(a,b){return pdate(a)-pdate(b)}),best=0,pts=[];
+    days.forEach(function(d){best=Math.max(best,d.e);pts.push({date:d.date,approx:d.approx,value:Math.round(d.e*10)/10,value2:Math.round(best*10)/10,unit:"kg",hv:d.hv})});
+    var hv=0,hvd="";days.forEach(function(d){if(d.hv>hv){hv=d.hv;hvd=d.date}});
+    return {key:k,name:o.name,pts:pts,best:best,bestDate:(pts.filter(function(p){return p.value2===Math.round(best*10)/10})[0]||{}).date||"",heaviest:hv,sessions:Object.keys(o.sessions).length};
+  }).filter(function(x){return x.pts.length}).sort(function(a,b){return b.best-a.best});
+}
+function vLifts(v){
+  var series=liftSeries();
+  if(!series.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"No lifts to graph yet. Log a workout on the Workout log tab. Dated personal bests also appear here."})]));return}
+  v.appendChild(h("div",{class:"card"},[h("p",{class:"sub",style:"margin:0",text:"Estimated one-rep max (Epley: weight × (1 + reps ÷ 30), for sets up to 12 reps). Dated personal bests are included. Session best is your top set that day, best so far is the running record."})]));
+  var tb=h("table",{style:"width:100%;border-collapse:collapse;font-size:15px"},[h("tr",{},["Exercise","Best est. 1RM","When","Heaviest","Sessions"].map(function(x,i){return h("th",{text:x,style:"text-align:"+(i===0||i===2?"left":"right")+";color:var(--muted);padding:5px 6px"})}))]);
+  series.forEach(function(x){tb.appendChild(h("tr",{style:"border-top:1px solid var(--border)"},[h("td",{text:x.name,style:"padding:7px 6px"}),h("td",{text:num(Math.round(x.best*10)/10)+" kg",style:"text-align:right;font-weight:700;padding:7px 6px"}),h("td",{text:x.bestDate,style:"padding:7px 6px;color:var(--muted)"}),h("td",{text:num(x.heaviest)+" kg",style:"text-align:right;padding:7px 6px"}),h("td",{text:x.sessions||"-",style:"text-align:right;padding:7px 6px"})]))});
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Bests"}),tb]));
+  chartHead(v,"Graphs");
+  var grid=h("div",{class:"chartgrid"});
+  series.forEach(function(x){
+    var inr=x.pts.filter(inRange),card=h("div",{class:"card mini"},[h("h2",{text:x.name}),h("div",{},[h("span",{class:"big",text:num(Math.round(x.best*10)/10)+" kg"}),h("span",{class:"sub",text:"  best est. 1RM · heaviest "+num(x.heaviest)+" kg · "+(x.sessions?x.sessions+" session"+(x.sessions===1?"":"s"):"from personal bests")})]),
+      h("div",{class:"legend"},[h("span",{},[h("i",{style:"background:"+S1}),"Session best"]),h("span",{},[h("i",{style:"background:"+S2}),"Best so far"])])]);
+    if(inr.length>1)card.appendChild(lineChart(inr,true,"kg",{compact:true,labels:["Session best","Best so far"]}));
+    else card.appendChild(h("p",{class:"sub",text:x.pts.length>1?inr.length+" of "+x.pts.length+" points fall in this time range. Pick a longer range.":""}));
+    grid.appendChild(card);
+  });
+  v.appendChild(grid);
+}
+
+
+/* ---------- sleep log ---------- */
+function toMin(t){return +t.slice(0,2)*60+ +t.slice(3)}
+function clock(min){min=((Math.round(min)%1440)+1440)%1440;return ("0"+Math.floor(min/60)).slice(-2)+":"+("0"+min%60).slice(-2)}
+function hm(min){return Math.floor(min/60)+"h "+("0"+Math.round(min%60)).slice(-2)+"m"}
+function sleepMin(bed,wake){var b=toMin(bed),w=toMin(wake);return w>b?w-b:w+1440-b}
+function bedHours(t){return ((toMin(t)-1080+1440)%1440)/60} // hours after 18:00, so bed times either side of midnight stay on one line
+/* The sleep graphs, on the Sleep Log tab and again on Metrics. Nights and naps are shown together as total sleep per day. */
+function fillRows(grid){ // rows that fill evenly: 1, 2 or 4 cards use the normal grid, anything else is spread over whole rows of 3 (or 3 and 2)
+  var n=grid.children.length;
+  if(n===3||n>4)grid.className+=" even"+(n%3===2?" rest2":"");
+  if(n%2===1)grid.className+=" odd";
+  return grid}
+function sleepGraphs(full){
+  var grid=h("div",{class:"chartgrid"}),nights=SLEEP.filter(function(n){return !n.nap}),byDate=function(a,b){return a.date<b.date?-1:a.date>b.date?1:0},
+    asc=nights.slice().sort(byDate),days={};
+  SLEEP.forEach(function(n){var d=days[n.date]=days[n.date]||{night:0,nap:0,naps:0};if(n.nap){d.nap+=n.duration_min;d.naps++}else d.night+=n.duration_min});
+  var dates=Object.keys(days).sort();
+  function chart(title,pts,unit,fmt,sv,note){
+    if(!pts.length)return;
+    var inr=pts.filter(inRange),lastp=pts[pts.length-1];
+    var card=h("div",{class:"card mini"+(sv?" sev-"+sv.level:"")},[h("div",{class:"sevrow"},[h("h2",{text:title}),sevPill(sv)]),h("div",{},[h("span",{class:"big",text:(fmt||num)(lastp.value)+(unit?" "+unit:"")}),h("span",{class:"sub",text:"  "+lastp.date+(note?" · "+note:"")})])]);
+    if(inr.length>1)card.appendChild(lineChart(inr,false,unit,{compact:true,fmt:fmt}));
+    grid.appendChild(card)}
+  var wk=nights.slice(0,7),avgDur=wk.length?wk.reduce(function(x,n){return x+n.duration_min},0)/wk.length/60:0,
+    sv=wk.length&&avgDur<6?{level:"bad",why:"Average of the last "+wk.length+" nights is under 6 hours"}:wk.length&&avgDur<7?{level:"warn",why:"Average of the last "+wk.length+" nights is under 7 hours"}:null;
+  chart("Time asleep at night",asc.map(function(n){return{date:n.date,value:Math.round(n.duration_min/6)/10}}),"h",null,sv);
+  if(SLEEP.some(function(n){return n.nap})){
+    chart("Total sleep per day",dates.map(function(d){return{date:d,value:Math.round((days[d].night+days[d].nap)/6)/10}}),"h",null,null,"with naps");
+    chart("Nap time per day",dates.filter(function(d){return days[d].naps}).map(function(d){return{date:d,value:days[d].nap}}),"min",null,null);
+  }
+  if(full){
+    chart("Bedtime",asc.map(function(n){return{date:n.date,value:bedHours(n.bed_time)}}),"",function(x){return clock(1080+x*60)});
+    chart("Wake time",asc.map(function(n){return{date:n.date,value:toMin(n.wake_time)/60}}),"",function(x){return clock(x*60)});
+    chart("How it felt (1 to 5)",asc.filter(function(n){return n.quality}).map(function(n){return{date:n.date,value:n.quality}}),"",function(x){return String(x)});
+  }
+  // rows that fill evenly: 1, 2 or 4 cards use the normal grid, anything else is spread over whole rows of 3 (or 3 and 2)
+  return fillRows(grid);
+}
+function vSleep(v){
+  var today=todayStr(),e=EDIT_SLEEP,last=SLEEP[0];
+  var f={date:h("input",{type:"date",value:e?e.date:today}),bed:h("input",{type:"time",value:e?e.bed_time:(last?last.bed_time:"00:00")}),wake:h("input",{type:"time",value:e?e.wake_time:(last?last.wake_time:"08:00")}),
+    notes:h("input",{type:"text",maxlength:"500",placeholder:"Optional notes",value:e?e.notes:""})};
+  f.q=h("select",{},[h("option",{value:"",text:"-"})].concat(["Poor","Fair","OK","Good","Great"].map(function(t,i){return h("option",{value:String(i+1),text:(i+1)+" · "+t})})));f.q.value=e&&e.quality?String(e.quality):"";
+  f.nap=h("input",{type:"checkbox"});f.nap.checked=!!(e&&e.nap);
+  var total=h("span",{class:"sub",style:"margin:0;flex:0 0 auto;min-width:0"}),msg=h("div"),lbl={date:h("label"),bed:h("label"),wake:h("label")};
+  function kind(){var n=f.nap.checked;lbl.date.textContent=n?"Day of the nap":"Morning you woke up";lbl.bed.textContent=n?"Nap started":"Went to bed";lbl.wake.textContent=n?"Nap ended":"Woke up";save.textContent=e?"Save changes":(n?"Save nap":"Save sleep")}
+  function upd(){total.textContent=f.bed.value&&f.wake.value&&f.bed.value!==f.wake.value?"Slept "+hm(sleepMin(f.bed.value,f.wake.value)):""}
+  f.bed.oninput=f.wake.oninput=upd;upd();
+  var RB="flex:0 0 auto;min-width:0;width:auto;padding:9px 16px",save=h("button",{class:"primary",text:e?"Save changes":"Save sleep",style:RB}),cancel=h("button",{text:"Cancel",style:e?RB:"display:none"}),del=h("button",{class:"danger",text:"Delete",style:e?RB:"display:none"});
+  f.nap.onchange=kind;kind();
+  save.onclick=function(){var body={date:f.date.value,bed_time:f.bed.value,wake_time:f.wake.value,quality:f.q.value||null,notes:f.notes.value,nap:f.nap.checked};
+    (e?post("sleep/"+e.id,body):post("sleep",body)).then(function(){EDIT_SLEEP=null;say(msg,"Saved.",true);return load()},function(er){say(msg,er.message)})};
+  cancel.onclick=function(){EDIT_SLEEP=null;render()};
+  del.onclick=function(){if(e&&confirm("Hide this night? It can be restored later."))post("sleep/"+e.id+"/delete").then(function(){EDIT_SLEEP=null;return load()})};
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:e?"Edit sleep":"Log sleep"}),
+    h("div",{class:"row",style:"margin-top:6px"},[h("div",{},[lbl.date,f.date]),h("div",{},[lbl.bed,f.bed]),h("div",{},[lbl.wake,f.wake]),h("div",{},[h("label",{text:"How it felt"}),f.q]),h("div",{style:"flex:2"},[h("label",{text:"Notes"}),f.notes])]),
+    h("p",{class:"row",style:"margin-top:8px;align-items:center"},[save,h("label",{style:"display:flex;gap:6px;align-items:center;cursor:pointer;flex:0 0 auto;min-width:0;margin:0"},[f.nap,h("span",{text:"This was a nap"})]),cancel,del,total]),msg]));
+  var NIGHTS=SLEEP.filter(function(n){return !n.nap});
+  if(!SLEEP.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"No nights logged yet."})]));return}
+  if(!NIGHTS.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"Only naps so far. Log a night to see the averages and graphs."})]))}
+  // the last 7 nights at a glance (naps are not counted)
+  var wk=NIGHTS.slice(0,7),avg=function(a){return a.reduce(function(x,y){return x+y},0)/a.length},
+    dur=avg(wk.map(function(n){return n.duration_min})),bh=avg(wk.map(function(n){return bedHours(n.bed_time)})),wh=avg(wk.map(function(n){return toMin(n.wake_time)})),
+    spread=Math.sqrt(avg(wk.map(function(n){var d=(bedHours(n.bed_time)-bh)*60;return d*d})));
+  if(NIGHTS.length){var tiles=h("div",{class:"grid"},[["Average sleep",hm(dur)],["Average bedtime",clock(1080+bh*60)],["Average wake time",clock(wh)],["Bedtime varies by",wk.length>1?"±"+Math.round(spread)+" min":"-"]].map(function(x){return h("div",{class:"stat"},[h("b",{text:x[1]}),h("span",{text:x[0]+" · last "+wk.length+" night"+(wk.length===1?"":"s")})])}));
+  v.appendChild(h("div",{class:"card"},[tiles]));
+}
+  chartHead(v,"Graphs");
+  v.appendChild(sleepGraphs(true));
+  var recent=h("div",{class:"card"},[h("h2",{text:"Recent sleep"})]);
+  SLEEP.slice(0,60).forEach(function(n){recent.appendChild(h("div",{class:"item",tabindex:"0",onclick:function(){EDIT_SLEEP=n;render();window.scrollTo(0,0)},onkeydown:function(ev){if(ev.key==="Enter")this.click()}},
+    [h("div",{class:"date",text:n.date}),h("div",{style:"flex:1"},[h("div",{class:"title",text:(n.nap?"Nap ":"")+n.bed_time+" to "+n.wake_time+" · "+hm(n.duration_min)+(n.quality?" · felt "+["poor","fair","OK","good","great"][n.quality-1]:"")}),n.notes?h("div",{class:"desc",text:n.notes}):null])]))});
+  v.appendChild(recent);
+}
+
+
+/* ---------- diet: what was eaten, by day ---------- */
+function mealKcal(m){return m.calories!=null?m.calories:m.est_calories}
+function mealProt(m){return m.protein_g!=null?m.protein_g:m.est_protein_g}
+var CUR_SYM={JPY:"¥",USD:"$",EUR:"€",GBP:"£",CAD:"$",AUD:"$"};
+function money(n,cur){return (CUR_SYM[cur]||cur+" ")+Math.round(n).toLocaleString("en-US")}
+function mealNums(m){ // the owner's own numbers as they are, The AI's guesses with a ~ so they are never mistaken for real ones
+  var out=[];
+  if(m.calories!=null)out.push(m.calories+" kcal");else if(m.est_calories!=null)out.push("~"+m.est_calories+" kcal (estimated)");
+  if(m.protein_g!=null)out.push(m.protein_g+" g protein");else if(m.est_protein_g!=null)out.push("~"+m.est_protein_g+" g protein (estimated)");
+  if(m.sodium_mg!=null)out.push(m.sodium_mg+" mg sodium");else if(m.est_sodium_mg!=null)out.push("~"+m.est_sodium_mg+" mg sodium (estimated)");
+  if(m.est_cost!=null)out.push("~"+money(m.est_cost,m.est_currency)+" (estimated cost)");
+  return out.join(" · ")}
+function goalNum(k){var n=parseInt(SETTINGS[k],10);return n>0?n:null}
+function dayGoal(D,isToday){ // in or out of the owner's daily targets. Today is only judged on what can no longer be fixed (too much), since more meals may follow.
+  var gc=goalNum("goal_calories"),gp=goalNum("goal_protein_g"),gs=goalNum("goal_sodium_mg"),out=[],checked=0;
+  if(gc&&D.hasK){checked++;if(D.kcal>gc*1.1)out.push("calories "+D.kcal+" is over about "+gc);else if(D.kcal<gc*0.9&&!isToday)out.push("calories "+D.kcal+" is under about "+gc)}
+  if(gp&&D.prot>0){checked++;if(D.prot<gp&&!isToday)out.push("protein "+D.prot+" g is under "+gp+" g")}
+  if(gs&&D.hasS){checked++;if(D.sod>gs)out.push("sodium "+D.sod+" mg is over "+gs+" mg")}
+  if(!checked)return null;
+  var why=(D.est?"Includes estimated numbers. ":"");
+  return out.length?{level:"warn",label:"Out of goal",why:why+out.join(". ")+"."}:{level:"good",label:isToday?"On track":"In goal",why:why+"All the daily targets you set are met"+(isToday?" so far":"")+"."}}
+function goalPill(g){return g?h("span",{class:"sevpill "+g.level,tabindex:"0","data-why":g.why,"aria-label":g.label+": "+g.why,text:g.label}):null}
+function goalsCard(v){
+  var card=h("div",{class:"card"}),n=SETTINGS.diet_note||"",gc=goalNum("goal_calories"),gp=goalNum("goal_protein_g"),gs=goalNum("goal_sodium_mg");
+  if(!EDIT_GOALS){
+    var bits=[gc?"about "+gc.toLocaleString("en-US")+" kcal":"",gp?"at least "+gp+" g protein":"",gs?"at most "+gs.toLocaleString("en-US")+" mg sodium":""].filter(Boolean);
+    var edit=h("button",{text:n||bits.length?"Edit":"Set goals",style:SMALLBTN,onclick:function(){EDIT_GOALS=true;render()}});
+    card.appendChild(h("div",{style:"display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"},[h("div",{style:"flex:1;min-width:200px"},[h("h2",{text:"My diet goals"}),
+      n?h("div",{style:"white-space:pre-wrap;margin-top:4px",text:n}):null,bits.length?h("div",{class:"sub",style:"margin:4px 0 0",text:"Each day: "+bits.join(", ")}):null,
+      !n&&!bits.length?h("div",{class:"sub",style:"margin:4px 0 0",text:"Analyze fills these in from your record. Or write your own, then each day shows in or out of goal."}):null,
+      Object.keys(SETTINGS.sources||{}).some(function(k){return SETTINGS.sources[k]==="claude"})?h("div",{class:"sub",style:"margin:4px 0 0;font-size:12px",text:"Filled in by Analyze. Edit any of it to make it yours."}):null]),edit]));
+    v.appendChild(card);return}
+  var note=h("textarea",{rows:"3",maxlength:"800",placeholder:"e.g. Lose fat slowly, high protein, low salt, less alcohol",style:"width:100%;box-sizing:border-box"});note.value=n;
+  var inp=function(k,ph){return h("input",{type:"text",inputmode:"numeric",placeholder:ph,value:SETTINGS[k]||""})},fc=inp("goal_calories","kcal"),fp=inp("goal_protein_g","grams"),fs=inp("goal_sodium_mg","mg"),msg=h("div");
+  var save=h("button",{class:"primary",text:"Save goals",style:SMALLBTN}),cancel=h("button",{text:"Cancel",style:SMALLBTN});
+  save.onclick=function(){post("settings",{diet_note:note.value,goal_calories:fc.value,goal_protein_g:fp.value,goal_sodium_mg:fs.value}).then(function(r){SETTINGS=r;EDIT_GOALS=false;render()},function(er){say(msg,er.message)})};
+  cancel.onclick=function(){EDIT_GOALS=false;render()};
+  card.appendChild(h("div",{},[h("h2",{text:"My diet goals"}),note,
+    h("div",{class:"row",style:"margin-top:8px"},[h("div",{},[h("label",{text:"Calories a day (about)"}),fc]),h("div",{},[h("label",{text:"Protein a day (at least, g)"}),fp]),h("div",{},[h("label",{text:"Sodium a day (at most, mg)"}),fs])]),
+    h("p",{class:"row",style:"margin-top:8px"},[save,cancel]),msg]));
+  v.appendChild(card);
+}
+function vDiet(v){
+  var today=todayStr(),e=EDIT_MEAL,hr=new Date().getHours(),
+    guess=hr<10?"breakfast":hr<15?"lunch":hr<21?"dinner":"snack",
+    NAMES={breakfast:"Breakfast",lunch:"Lunch",dinner:"Dinner",snack:"Snack",drink:"Drink"};
+  var f={date:h("input",{type:"date",value:e?e.date:today}),meal:sel(Object.keys(NAMES),e?e.meal:guess,NAMES),
+    what:h("input",{type:"text",maxlength:"500",placeholder:"What you ate",value:e?e.what:"",style:"min-width:200px"}),
+    kcal:h("input",{type:"text",inputmode:"numeric",placeholder:e&&e.est_calories!=null?"AI guessed "+e.est_calories:"optional",value:e&&e.calories!=null?e.calories:""}),
+    prot:h("input",{type:"text",inputmode:"numeric",placeholder:e&&e.est_protein_g!=null?"AI guessed "+e.est_protein_g:"optional",value:e&&e.protein_g!=null?e.protein_g:""})},msg=h("div");
+  var BTN="flex:0 0 auto;width:auto;padding:11px 18px",save=h("button",{class:"primary",text:e?"Save changes":"Add",style:BTN}),cancel=h("button",{text:"Cancel",style:e?BTN:"display:none"}),del=h("button",{class:"danger",text:"Delete",style:e?BTN:"display:none"});
+  save.onclick=function(){var body={date:f.date.value,meal:f.meal.value,what:f.what.value,calories:f.kcal.value||null,protein_g:f.prot.value||null};
+    (e?post("meals/"+e.id,body):post("meals",body)).then(function(){EDIT_MEAL=null;toast("Saved.");return load()},function(er){say(msg,er.message)})};
+  f.what.onkeydown=function(ev){if(ev.key==="Enter")save.click()};
+  cancel.onclick=function(){EDIT_MEAL=null;render()};
+  del.onclick=function(){if(e&&confirm("Hide this meal? It can be restored later."))post("meals/"+e.id+"/delete").then(function(){EDIT_MEAL=null;return load()})};
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:e?"Edit meal":"Log what you ate"}),
+    h("div",{class:"row",style:"margin-top:6px;align-items:flex-end"},[h("div",{},[h("label",{text:"Day"}),f.date]),h("div",{},[h("label",{text:"Meal"}),f.meal]),h("div",{class:"whatcol"},[h("label",{text:"What"}),f.what]),h("div",{},[h("label",{text:"Calories (rough)"}),f.kcal]),h("div",{},[h("label",{text:"Protein g"}),f.prot]),h("div",{style:"flex:0 0 auto;display:flex;gap:8px"},[save,cancel,del])]),msg,
+    (function(){ // where you are eating, only used for price guesses and rarely changed, so it stays a quiet line until you click change
+      var line=h("div",{style:"margin-top:10px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px"});
+      function show(){line.innerHTML="";line.appendChild(h("span",{text:(SETTINGS.location?"Eating in "+SETTINGS.location:"Where do you live?")+" · "}));
+        line.appendChild(h("a",{href:"#",text:"change",title:"Used when Analyze guesses what meals cost",style:"color:inherit;text-decoration:underline",onclick:function(ev){ev.preventDefault();edit()}}))}
+      function edit(){line.innerHTML="";var loc=h("input",{type:"text",maxlength:"80",value:SETTINGS.location,style:"flex:0 1 170px;min-width:110px;padding:4px 8px;font-size:13px"}),
+          ok=h("button",{text:"Save",style:"flex:0 0 auto;width:auto;padding:4px 10px;font-size:12px",onclick:function(){post("settings",{location:loc.value}).then(function(r){SETTINGS=r;show();toast("Prices will be estimated for "+r.location+".")},function(er){toast(er.message)})}}),
+          no=h("button",{text:"Cancel",style:"flex:0 0 auto;width:auto;padding:4px 10px;font-size:12px",onclick:show});
+        loc.onkeydown=function(ev){if(ev.key==="Enter")ok.click();if(ev.key==="Escape")show()};
+        line.appendChild(h("span",{text:"Eating in"}));line.appendChild(loc);line.appendChild(ok);line.appendChild(no);loc.focus()}
+      show();return line})()]));
+  goalsCard(v);
+  if(!MEALS.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"Nothing logged yet. Add what you ate today above."})]));return}
+  var days={};MEALS.forEach(function(m){var d=days[m.date]=days[m.date]||{kcal:0,prot:0,sod:0,hasS:false,meals:[],hasK:false,est:false,cost:0,cur:null},c=mealKcal(m),p=mealProt(m),sd=m.sodium_mg!=null?m.sodium_mg:m.est_sodium_mg;if(sd!=null){d.sod+=sd;d.hasS=true}if(m.est_cost!=null&&(d.cur===null||d.cur===m.est_currency)){d.cost+=m.est_cost;d.cur=m.est_currency}d.meals.push(m);if(c!=null){d.kcal+=c;d.hasK=true}d.prot+=p||0;if((m.calories==null&&m.est_calories!=null)||(m.protein_g==null&&m.est_protein_g!=null)||(m.sodium_mg==null&&m.est_sodium_mg!=null))d.est=true});
+  var dates=Object.keys(days).sort().reverse(),withK=dates.filter(function(d){return days[d].hasK}),last7=withK.slice(0,7);
+  var avgK=last7.length?Math.round(last7.reduce(function(a,d){return a+days[d].kcal},0)/last7.length):null,
+    avgP=last7.length?Math.round(last7.reduce(function(a,d){return a+days[d].prot},0)/last7.length):null,td=days[today];
+  v.appendChild(h("div",{class:"card"},[h("div",{class:"grid"},[["Today",td?td.meals.length+" logged"+(td.hasK?" · "+td.kcal+" kcal":""):"Nothing yet"],["Average per day",avgK==null?"-":(last7.some(function(d){return days[d].est})?"~":"")+avgK+" kcal"],["Average protein",avgK==null||!avgP?"-":avgP+" g"],["Estimated spend per day",(function(){var c=last7.filter(function(d){return days[d].cur});if(!c.length)return "-";var cur=days[c[0]].cur,t=c.filter(function(d){return days[d].cur===cur});return "~"+money(t.reduce(function(a,d){return a+days[d].cost},0)/t.length,cur)})()],["Days logged",String(dates.length)]].map(function(x){return h("div",{class:"stat"},[h("b",{text:x[1]}),h("span",{text:x[0]+((x[0].indexOf("Average")===0||x[0].indexOf("Estimated spend")===0)&&last7.length?" · last "+last7.length+" day"+(last7.length===1?"":"s"):"")})])}))]));
+  if(dates.length>1){
+    chartHead(v,"Graphs (estimated)");var grid=h("div",{class:"chartgrid"});
+    function chart(title,val,unit,goal){var pts=dates.slice().reverse().map(function(d){return{date:d,value:val(days[d])}}).filter(function(p){return p.value}),inr=pts.filter(inRange);if(!pts.length)return;
+      var lastp=pts[pts.length-1],card=h("div",{class:"card mini"},[h("h2",{text:title}),h("div",{},[h("span",{class:"big",text:lastp.value.toLocaleString("en-US")+" "+unit}),h("span",{class:"sub",text:"  "+lastp.date+(goal?" · goal "+goal:"")})])]);
+      if(inr.length>1)card.appendChild(lineChart(inr,false,unit,{compact:true}));grid.appendChild(card)}
+    var gc=goalNum("goal_calories"),gp=goalNum("goal_protein_g"),gs=goalNum("goal_sodium_mg");
+    chart("Calories per day",function(d){return d.hasK?d.kcal:0},"kcal",gc?"about "+gc.toLocaleString("en-US"):"");
+    chart("Protein per day",function(d){return d.prot},"g",gp?"at least "+gp:"");
+    chart("Sodium per day",function(d){return d.hasS?d.sod:0},"mg",gs?"at most "+gs.toLocaleString("en-US"):"");
+    v.appendChild(fillRows(grid));
+  }
+  var shown=dates.slice(0,45);
+  // one row per day that opens to show its meals. Only the newest day starts open, and a day you open or close stays that way.
+  shown.forEach(function(d,idx){var D=days[d],
+    card=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:d===today?"Today, "+d:d}),h("span",{class:"sub",text:D.meals.length+" item"+(D.meals.length===1?"":"s")+(D.hasK?" · "+(D.est?"about ":"")+D.kcal+" kcal":"")+(D.prot?" · "+D.prot+" g protein":"")+(D.hasS?" · "+D.sod.toLocaleString("en-US")+" mg sodium":"")+(D.cur?" · about "+money(D.cost,D.cur):"")}),goalPill(dayGoal(D,d===today))])]),"diet-"+d,idx===0);
+    D.meals.slice().sort(function(a,b){return Object.keys(NAMES).indexOf(a.meal)-Object.keys(NAMES).indexOf(b.meal)||(a.created_at<b.created_at?-1:1)}).forEach(function(m){
+      card.appendChild(h("div",{class:"item",tabindex:"0",onclick:function(){EDIT_MEAL=m;render();window.scrollTo(0,0)},onkeydown:function(ev){if(ev.key==="Enter")this.click()}},
+        [h("div",{class:"date",text:NAMES[m.meal]}),h("div",{style:"flex:1"},[h("div",{class:"title",text:m.what}),mealNums(m)?h("div",{class:"desc",text:mealNums(m)}):null])]))});
+    v.appendChild(card)});
+}
+
+
+/* ---------- wellbeing: how the day felt ---------- */
+var MOOD_WORDS=["","Very low","Low","Okay","Good","Great"],ENERGY_WORDS=["","Drained","Low","Okay","Good","Energized"],STRESS_WORDS=["","Calm","Mild","Moderate","High","Very high"];
+var FEELINGS=["calm","happy","grateful","tired","anxious","sad"]; // the full list comes from the server (/meta), so it is only written once
+function vWellbeing(v){
+  var today=todayStr(),e=EDIT_WELL;
+  function scale(words,val){var s=h("select",{},[h("option",{value:"",text:"-"})].concat([1,2,3,4,5].map(function(n){return h("option",{value:String(n),text:n+" · "+words[n]})})));s.value=val?String(val):"";return s}
+  var f={date:h("input",{type:"date",value:e?e.date:today}),mood:scale(MOOD_WORDS,e&&e.mood),energy:scale(ENERGY_WORDS,e&&e.energy),stress:scale(STRESS_WORDS,e&&e.stress),
+    note:h("input",{type:"text",maxlength:"1000",placeholder:"What was on your mind, what happened (optional)",value:e?e.note:"",style:"min-width:220px"})},
+    chosen=(e&&e.feelings?e.feelings.split(","):[]),msg=h("div"),chips=h("div",{class:"fchips",style:"margin:6px 0 2px"});
+  (META.feelings||FEELINGS).forEach(function(x){var b=h("button",{type:"button",class:chosen.indexOf(x)>=0?"on":"",text:x,onclick:function(){var i=chosen.indexOf(x);if(i>=0)chosen.splice(i,1);else chosen.push(x);b.className=chosen.indexOf(x)>=0?"on":""}});chips.appendChild(b)});
+  var save=h("button",{class:"primary",text:e?"Save changes":"Save check-in",style:SMALLBTN}),cancel=h("button",{text:"Cancel",style:e?SMALLBTN:"display:none"}),del=h("button",{class:"danger",text:"Delete",style:e?SMALLBTN:"display:none"});
+  save.onclick=function(){var body={date:f.date.value,mood:f.mood.value||null,energy:f.energy.value||null,stress:f.stress.value||null,feelings:chosen,note:f.note.value};
+    (e?post("wellbeing/"+e.id,body):post("wellbeing",body)).then(function(){EDIT_WELL=null;toast("Saved.");return load()},function(er){say(msg,er.message)})};
+  cancel.onclick=function(){EDIT_WELL=null;render()};
+  del.onclick=function(){if(e&&confirm("Hide this check-in? It can be restored later."))post("wellbeing/"+e.id+"/delete").then(function(){EDIT_WELL=null;return load()})};
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:e?"Edit check-in":"How are you feeling?"}),
+    h("div",{class:"row",style:"margin-top:6px"},[h("div",{},[h("label",{text:"Day"}),f.date]),h("div",{},[h("label",{text:"Mood"}),f.mood]),h("div",{},[h("label",{text:"Energy"}),f.energy]),h("div",{},[h("label",{text:"Stress"}),f.stress])]),
+    h("label",{style:"margin-top:8px",text:"Feelings (tap any that fit)"}),chips,
+    h("div",{style:"margin-top:8px"},[h("label",{text:"Note"}),f.note]),
+    h("p",{class:"row",style:"margin-top:8px;align-items:center"},[save,cancel,del]),msg]));
+  if(!WELL.length){v.appendChild(h("div",{class:"card"},[h("div",{class:"empty",text:"Nothing logged yet. Check in with how today feels."})]));return}
+  var days={};WELL.forEach(function(w){var d=days[w.date]=days[w.date]||{mood:[],energy:[],stress:[]};d.mood.push(w.mood);if(w.energy)d.energy.push(w.energy);if(w.stress)d.stress.push(w.stress)});
+  function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+  var dates=Object.keys(days).sort(),last7=dates.slice(-7),wk=WELL.filter(function(w){return last7.indexOf(w.date)>=0}),
+    mAvg=avg(wk.map(function(w){return w.mood})),eAvg=avg(wk.filter(function(w){return w.energy}).map(function(w){return w.energy})),sAvg=avg(wk.filter(function(w){return w.stress}).map(function(w){return w.stress})),count={};
+  wk.forEach(function(w){(w.feelings?w.feelings.split(","):[]).forEach(function(x){count[x]=(count[x]||0)+1})});
+  var top=Object.keys(count).sort(function(a,b){return count[b]-count[a]}).slice(0,3).join(", ");
+  function r1(x){return x==null?"-":String(Math.round(x*10)/10)}
+  v.appendChild(h("div",{class:"card"},[h("div",{class:"grid"},[["Average mood",r1(mAvg)+" / 5"],["Average energy",r1(eAvg)+" / 5"],["Average stress",r1(sAvg)+" / 5"],["Most often felt",top||"-"]].map(function(x){return h("div",{class:"stat"},[h("b",{text:x[1]}),h("span",{text:x[0]+(x[0]==="Most often felt"?"":" · last "+last7.length+" day"+(last7.length===1?"":"s"))})])}))]));
+  if(dates.length>1){
+    chartHead(v,"Graphs");var grid=h("div",{class:"chartgrid"});
+    function chart(title,key,words){var pts=dates.map(function(d){var a=avg(days[d][key]);return a==null?null:{date:d,value:Math.round(a*10)/10}}).filter(Boolean),inr=pts.filter(inRange);if(!pts.length)return;
+      var lastp=pts[pts.length-1],card=h("div",{class:"card mini"},[h("h2",{text:title}),h("div",{},[h("span",{class:"big",text:lastp.value+" / 5"}),h("span",{class:"sub",text:"  "+lastp.date+" · "+words[Math.round(lastp.value)]})])]);
+      if(inr.length>1)card.appendChild(lineChart(inr,false,"/5",{compact:true}));grid.appendChild(card)}
+    chart("Mood","mood",MOOD_WORDS);chart("Energy","energy",ENERGY_WORDS);chart("Stress","stress",STRESS_WORDS);v.appendChild(fillRows(grid));
+  }
+  var recent=h("div",{class:"card"},[h("h2",{text:"Recent check-ins"})]);
+  WELL.slice(0,60).forEach(function(w){recent.appendChild(h("div",{class:"item",tabindex:"0",onclick:function(){EDIT_WELL=w;render();window.scrollTo(0,0)},onkeydown:function(ev){if(ev.key==="Enter")this.click()}},
+    [h("div",{class:"date",text:w.date}),h("div",{style:"flex:1"},[h("div",{class:"title",text:"Mood "+w.mood+" "+MOOD_WORDS[w.mood].toLowerCase()+(w.energy?" · energy "+w.energy:"")+(w.stress?" · stress "+w.stress:"")}),
+      (w.feelings||w.note)?h("div",{class:"desc",text:[w.feelings.replace(/,/g,", "),w.note].filter(Boolean).join(" · ")}):null])]))});
+  v.appendChild(recent);
+}
+
+
+/* ---------- recently deleted: everything that was hidden, with a Restore button ---------- */
+function vTrash(v){
+  var card=h("div",{class:"card"},[h("h2",{text:"Recently deleted"}),h("p",{class:"sub",text:"Deleting only hides something. Nothing is erased, and Restore puts it back exactly as it was."})]);
+  v.appendChild(card);
+  Promise.all([api("entries?deleted=1&analysis=1"),api("docs?deleted=1"),api("workouts?deleted=1"),api("activities?deleted=1"),api("sleep?deleted=1"),api("meals?deleted=1"),api("wellbeing?deleted=1")]).then(function(r){
+    var items=[];
+    r[0].entries.forEach(function(e){items.push({at:e.deleted_at,kind:"Entry",title:e.title,path:"entries/"+e.id})});
+    r[1].docs.forEach(function(d){items.push({at:d.deleted_at,kind:"Document",title:d.title||d.filename,path:"docs/"+d.id})});
+    r[2].workouts.forEach(function(w){items.push({at:w.deleted_at,kind:"Workout",title:wsum(w),path:"workouts/"+w.id})});
+    r[3].activities.forEach(function(a){items.push({at:a.deleted_at,kind:"Activity",title:asum(a)+" on "+a.date,path:"activities/"+a.id})});
+    r[4].sleep.forEach(function(n){items.push({at:n.deleted_at,kind:"Sleep",title:n.date+", "+n.bed_time+" to "+n.wake_time,path:"sleep/"+n.id})});
+    r[5].meals.forEach(function(m){items.push({at:m.deleted_at,kind:"Diet",title:m.date+", "+m.meal+": "+m.what,path:"meals/"+m.id})});
+    r[6].wellbeing.forEach(function(w){items.push({at:w.deleted_at,kind:"Wellbeing",title:w.date+", mood "+w.mood,path:"wellbeing/"+w.id})});
+    items.sort(function(a,b){return a.at<b.at?1:-1});
+    if(!items.length){card.appendChild(h("div",{class:"empty",text:"Nothing has been deleted."}));return}
+    items.forEach(function(it){card.appendChild(h("div",{class:"item rowx"},[h("div",{class:"date",text:(it.at||"").slice(0,10)}),
+      h("div",{style:"flex:1;min-width:0"},[h("div",{class:"title",text:it.title}),h("div",{class:"desc",text:it.kind+" · deleted "+(it.at||"").replace("T"," ").replace("Z"," UTC")})]),
+      h("button",{text:"Restore",style:"flex:0 0 auto",onclick:function(){this.disabled=true;post(it.path+"/restore").then(function(){return load()},function(e){stale(e)})}})]))});
+  }).catch(function(e){say(card,e.message)});
+}
+
+/* ---------- Help: setup, the AI key box, and a short guide ---------- */
+var FIRSTRUN=0,AIS=null;
+function helpLink(url,text){return h("a",{href:url,target:"_blank",rel:"noopener",text:text})}
+function helpCard(key,title,sub,open,kids){
+  return foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:title}),sub?h("span",{class:"sub",text:sub}):null])].concat([h("div",{style:"padding:6px 0 0;line-height:1.55"},kids)])),"help-"+key,open)}
+function helpSteps(items){return h("ol",{style:"margin:6px 0 0 20px;padding:0"},items.map(function(t){return h("li",{style:"margin:6px 0"},Array.isArray(t)?t:[t])}))}
+function aiBox(){
+  var box=h("div",{class:"card",style:"border:2px solid var(--accent)"}),msg=h("div"),draft=null;
+  function draw(){
+    box.innerHTML="";
+    var st=AIS,prov=draft||st.provider,same=prov===st.provider,info=st.providers.filter(function(p){return p.id===prov})[0];
+    var psel=h("select",{style:"max-width:100%"},st.providers.map(function(p){var o=h("option",{value:p.id,text:p.label});if(p.id===prov)o.selected=true;return o}));
+    var key=h("input",{type:"password",placeholder:st.has_key&&same?"A key is saved (ends in "+st.key_hint+"). Paste a new one to replace it.":"Paste your key here",autocomplete:"off",spellcheck:"false",style:"font-size:16px;padding:12px;width:100%;box-sizing:border-box"});
+    var show=h("input",{type:"checkbox"});show.onchange=function(){key.type=show.checked?"text":"password"};
+    var model=h("input",{type:"text",value:same&&st.model!==info.model?st.model:"",placeholder:info.model,style:"max-width:260px"});
+    psel.onchange=function(){draft=psel.value;draw()};
+    var go=h("button",{class:"primary",text:"Save and test",style:"padding:12px 22px;font-size:16px",onclick:function(){
+      go.disabled=true;go.textContent="Testing…";say(msg,"");
+      post("ai",{provider:psel.value,model:model.value,key:key.value}).then(function(s){AIS=s;draft=null;return post("ai/test")})
+        .then(function(r){AIS_NOTE=[r.message,r.ok];return load()},function(e){say(msg,e.message);go.disabled=false;go.textContent="Save and test"})}});
+    box.appendChild(h("h2",{text:"Your AI key",style:"margin:0 0 4px"}));
+    box.appendChild(h("div",{class:"sub",style:"margin:0 0 10px",text:st.has_key?"A key is saved. Analyze is ready to use.":"Not connected yet. This is the one thing you must do before Analyze works."}));
+    box.appendChild(h("label",{text:"Which AI"}));box.appendChild(psel);
+    box.appendChild(h("label",{text:"Paste your key",style:"margin-top:10px"}));box.appendChild(key);
+    box.appendChild(h("label",{style:"display:flex;gap:6px;align-items:center;margin:6px 0 0;font-weight:400"},[show,"Show the key"]));
+    box.appendChild(h("details",{style:"margin:10px 0 0"},[h("summary",{text:"Advanced",style:"padding:4px 0"}),h("label",{text:"Model name (leave blank unless something is wrong)"}),model]));
+    box.appendChild(h("p",{style:"margin:12px 0 0"},[go,st.has_key?h("button",{text:"Remove key",style:"margin-left:8px",onclick:function(){if(confirm("Remove the saved key? Your records stay. Analyze stops working until you add a key again."))post("ai/remove").then(function(s){AIS=s;draft=null;AIS_NOTE=null;return load()})}}):null]));
+    box.appendChild(msg);
+    if(AIS_NOTE){say(msg,AIS_NOTE[0],AIS_NOTE[1])}
+    box.appendChild(h("p",{class:"sub",style:"margin:10px 0 0",text:"The key is saved only on this phone. It is never shown again after you save it."}));
+  }
+  box.draw=draw;return box}
+function refreshAI(){return api("ai").then(function(s){AIS=s;return s})}
+var AIS_BOX=null,AIS_NOTE=null;
+function basicsBox(){
+  var name=ENT.filter(function(e){return e.thread==="patient-name"})[0],dob=ENT.filter(function(e){return e.thread==="dob"&&e.kind==="measurement"})[0],ht=latest("height");
+  var f={name:h("input",{type:"text",maxlength:"80",value:name?name.details:"",placeholder:"Your name"}),dob:h("input",{type:"date",value:dob?dob.date:""}),
+    ht:h("input",{type:"text",inputmode:"decimal",value:ht?num(ht.value):"",placeholder:"e.g. 170"}),loc:h("input",{type:"text",maxlength:"80",value:SETTINGS.location||"",placeholder:"e.g. Paris, France"})},msg=h("div");
+  function save(){
+    var jobs=[];
+    if(f.name.value.trim()){var b={kind:"lifestyle",title:"Patient name",region:"General",status:"past",thread:"patient-name",basis:"self-reported",details:f.name.value.trim()};jobs.push(post(name?"entries/"+name.id:"entries",b))}
+    if(f.dob.value){var d={kind:"measurement",title:"Date of birth",region:"General",date:f.dob.value,status:"past",thread:"dob",basis:"self-reported"};jobs.push(post(dob?"entries/"+dob.id:"entries",d))}
+    var h2=parseFloat(f.ht.value);if(f.ht.value.trim()&&!(h2>50&&h2<260)){say(msg,"Height is in centimeters, like 170.");return}
+    if(f.ht.value.trim()&&(!ht||num(ht.value)!==num(h2)))jobs.push(post("entries",{kind:"measurement",title:"Height "+h2+" cm",region:"General",date:todayStr(),status:"past",thread:"height",basis:"self-reported",metric:"height",value:String(h2),unit:"cm"}));
+    if(f.loc.value.trim()&&f.loc.value.trim()!==SETTINGS.location)jobs.push(post("settings",{location:f.loc.value}));
+    if(!jobs.length){say(msg,"Nothing new to save.");return}
+    Promise.all(jobs).then(function(){say(msg,"Saved.",true);return load()},function(e){say(msg,e.message)})}
+  return h("div",{},[h("div",{class:"row"},[h("div",{},[h("label",{text:"Name"}),f.name]),h("div",{},[h("label",{text:"Date of birth"}),f.dob]),h("div",{},[h("label",{text:"Height (cm)"}),f.ht]),h("div",{},[h("label",{text:"Where you live (food prices are guessed for here)"}),f.loc])]),
+    h("p",{},[h("button",{class:"primary",text:"Save",style:SMALLBTN,onclick:save})]),msg])}
+function vHelp(v){
+  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Welcome"}),h("p",{style:"margin:6px 0 0;line-height:1.55",text:"This is your own private health notebook. Log your weight, sleep, food, workouts, mood, lab results and documents. When you press Analyze, an AI reads your notes and writes a summary and suggestions. Everything is stored on this phone, inside this app. Nothing is uploaded anywhere except the written notes sent to the AI when you press Analyze (never your photos or PDFs)."}),
+    h("p",{class:"sub",style:"margin:8px 0 0",text:"This is a notebook and not a doctor. The AI's writing is for you to talk over with a doctor, never a diagnosis."})]));
+  v.appendChild(helpCard("install","Step 0: Put it on your home screen","about 20 seconds",true,[
+    h("p",{style:"margin:0",text:"Do this first, in Safari (the blue compass). It keeps your records from being cleared and makes it open like a normal app."}),
+    helpSteps(["Tap the Share button (a square with an arrow pointing up) at the bottom of Safari.","Scroll down and tap Add to Home Screen, then Add.","Open the new Health Portal icon from your home screen from now on."])]));
+  var wrap=h("div");v.appendChild(wrap);
+  function drawBox(){AIS_BOX=aiBox();wrap.innerHTML="";wrap.appendChild(AIS_BOX);AIS_BOX.draw()}
+  if(AIS)drawBox();else refreshAI().then(drawBox).catch(function(e){say(wrap,e.message)});
+  v.appendChild(helpCard("key","Step 1: Get a free Gemini key","about 2 minutes",true,[
+    h("p",{style:"margin:0"},["Gemini is Google's AI, and it has a free tier that is plenty for this. You need a Google account (the same one you use for Gmail)."]),
+    helpSteps([[ "Open ",helpLink("https://aistudio.google.com/apikey","aistudio.google.com/apikey")," and sign in with Google."],
+      "Accept the terms if it asks.","Click Create API key. If it asks which project, pick Create API key in new project.",
+      "A long line of letters and numbers appears. Click the copy button next to it.","Come back to this page, paste it into the box above (Your AI key), and click Save and test.",
+      "If it says Connected, you are done. You never have to do this again."]),
+    h("p",{class:"sub",style:"margin:10px 0 0",text:"The free tier has a daily limit. Each Analyze uses a couple of requests, so pressing it a few times a day is fine. If you see a message about your allowance, wait a bit or try tomorrow. Free-tier terms can let Google use what you send to improve its products, so if that matters to you, use a paid key or a different AI."})]));
+  v.appendChild(helpCard("basics","Step 2: Your basics","optional, makes the Overview tab useful",true,[basicsBox()]));
+  v.appendChild(helpCard("use","Step 3: Using it","what each tab is for",false,[
+    helpSteps([[h("b",{text:"Overview"})," shows your key numbers and what the AI thinks matters most."],
+      [h("b",{text:"Sleep Log, Diet, Wellbeing, Training"})," are quick daily logs. Add what you ate or how you slept in a few taps. Leave calories blank and Analyze will estimate them."],
+      [h("b",{text:"Metrics"})," has your graphs: weight, blood pressure, lab results. Use Log weight at the top to add a number."],
+      [h("b",{text:"Documents"})," keeps photos and PDFs of lab reports, prescriptions and so on, unchanged."],
+      [h("b",{text:"+ Entry"})," (top right) adds a condition, medicine, vaccine, injury or any other note."],
+      [h("b",{text:"Analyze"})," (top right) asks the AI to read what is new and update its summary. It only rewrites what changed."],
+      [h("b",{text:"The ... menu"})," exports everything to a spreadsheet or lets you print selected parts."]])]));
+  v.appendChild(helpCard("safe","Backups and privacy","keep your data safe",false,[
+    h("p",{style:"margin:0",text:"Your records live inside this app on your phone. If you delete the app, clear Safari's website data, or lose the phone, they are gone. So now and then open the ... menu, tap Download backup, and save the file to iCloud Drive or Files. To get them back (or to move to a new phone), tap Restore backup in the same menu and pick that file. Export spreadsheet makes a readable copy of your numbers."}),
+    h("p",{style:"margin:8px 0 0",text:"Only this phone can open your records. The backup file holds your records but not your AI key."})]));
+  v.appendChild(helpCard("fix","If something goes wrong","",false,[
+    helpSteps([[h("b",{text:"The app is blank or says it cannot start: "}),"connect to the internet once, wait a minute, and reopen it. After the first time it works without internet (only Analyze needs it)."],
+      [h("b",{text:"It says the key was not accepted: "}),"copy the key again with nothing before or after it, or make a new one."],
+      [h("b",{text:"It says your allowance is used up: "}),"wait a minute, or try tomorrow."],
+      [h("b",{text:"Analyze is grayed out: "}),"it only turns on after you add or change something."],
+      [h("b",{text:"A file will not add: "}),"photos, PDFs and text files up to 40 MB work. Very large ones can be slow on a phone."]])]));
+}
+
+function restorePicker(){
+  var inp=h("input",{type:"file",accept:".zip,application/zip",style:"display:none"});document.body.appendChild(inp);
+  inp.onchange=function(){var f=inp.files[0];inp.remove();if(!f)return;
+    if(!confirm("Replace everything in this app with the records in that backup?"))return;
+    fetch(API+"restore",{method:"POST",headers:HDR,body:f}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Could not restore.");toast("Restored.");return load()})}).catch(function(e){toast(e.message)})};
+  inp.click()}
+
+/* ---------- shell ---------- */
+var ROUTES={help:vHelp,overview:vOverview,"metrics/charts":vMetrics,"metrics/labs":vLabs,"browse/body":vBody,"browse/type":vType,"browse/timeline":vTimeline,"lists/vaccines":vVaccines,"lists/meds":vMeds,"lists/family":vFamily,"lists/providers":vProviders,"training/workouts":vWorkouts,"training/lifts":vLifts,"training/activity":vActivity,sleep:vSleep,diet:vDiet,wellbeing:vWellbeing,"training/bests":vBests,"docs/list":vDocs,"docs/add":vAdd,"docs/trash":vTrash,analysis:vAnalysis};
+var LEGACY={metrics:"metrics/charts",labs:"metrics/labs",body:"browse/body",type:"browse/type",timeline:"browse/timeline",vaccines:"lists/vaccines",meds:"lists/meds",family:"lists/family",providers:"lists/providers",workouts:"training/workouts",lifts:"training/lifts",bests:"training/bests",docs:"docs/list",add:"docs/add"};
+function parseHash(){
+  var x=(location.hash||"#overview").slice(1);if(LEGACY[x])x=LEGACY[x];
+  var p=x.split("/"),tab=TABS.filter(function(t){return t[0]===p[0]})[0];
+  if(!tab)return["overview",""];
+  var sub=p[1]||(tab[2]?tab[2][0][0]:"");
+  if(tab[2]&&!tab[2].some(function(s){return s[0]===sub}))sub=tab[2][0][0];
+  return[tab[0],tab[2]?sub:""];
+}
+function go(t,s){
+  var tab=TABS.filter(function(x){return x[0]===t})[0],sub=tab&&tab[2]?(s||tab[2][0][0]):"";
+  closeDetail();TAB=t;SUB=sub;var nh="#"+(sub?t+"/"+sub:t);if(location.hash!==nh)location.hash=nh;render();
+}
+var TAB_ANALYSIS={overview:["Key points"],sleep:["Lifestyle"],diet:["Diet","Supplements"],wellbeing:["Lifestyle"],training:["Lifestyle"],metrics:["Concerns"],browse:["Key points"],lists:["Key points"],docs:["Key points"]};
+function tabSummary(v){ // the part of the latest analysis that covers this tab, reused as is so it costs no tokens
+  var want=TAB_ANALYSIS[TAB];if(!want||!ANA.length)return;
+  var newest=ANA.slice().sort(function(a,b){return (b.thread||"")<(a.thread||"")?-1:1})[0].thread;
+  var items=ANA.filter(function(e){return e.thread===newest&&want.some(function(w){return e.title.indexOf(w)===0})});
+  if(TAB==="training"&&FIT.length){var ft=FIT.slice().sort(function(a,b){return (b.thread||"")<(a.thread||"")?-1:1})[0].thread;items=FIT.filter(function(e){return e.thread===ft}).concat(items)}
+  if(!items.length)return;
+  v.appendChild(foldKeep(h("details",{class:"card bodycard anaitem"},[h("summary",{},[h("h2",{text:"What the analysis says about this"})])].concat(items.map(function(e){return h("div",{},[h("h3",{text:e.title,style:"margin:10px 0 4px"}),anaBody(e.details,true)])}))),"tabana-"+TAB,false));
+}
+function render(){
+  var tabs=$("tabs"),subs=$("subtabs");tabs.innerHTML="";subs.innerHTML="";
+  var q=$("gq").value.trim(),searching=!!q;
+  TABS.forEach(function(t){tabs.appendChild(h("button",{class:t[0]===TAB&&!searching?"on":"",text:t[1],onclick:function(){$("gq").value="";go(t[0])}}))});
+  tabs.appendChild(h("span",{class:"tabtools"},[analyzeButton(),h("button",{class:"addtab",text:"+ Entry",title:"Add an entry",onclick:function(){if(META)entryForm()}}),toolsMenu()]));
+  var cur=TABS.filter(function(t){return t[0]===TAB})[0];
+  if(!searching&&cur&&cur[2])subs.appendChild(h("div",{class:"seg",role:"group","aria-label":cur[1]+" views"},cur[2].map(function(s){return h("button",{class:s[0]===SUB?"on":"",text:s[1],onclick:function(){go(cur[0],s[0])}})})));
+  var v=$("view");v.innerHTML="";
+  if(!META)return;
+  if(searching)return vSearch(v,q);
+  (ROUTES[SUB?TAB+"/"+SUB:TAB]||vOverview)(v);
+  tabSummary(v);
+}
+var gt;$("gq").oninput=function(){clearTimeout(gt);gt=setTimeout(render,200)};
+window.onhashchange=function(){closeDetail();var p=parseHash();TAB=p[0];SUB=p[1];render()};
+(function(){var p=parseHash();TAB=p[0];SUB=p[1]})();
+load();
+</script>
+</body>
+</html>
