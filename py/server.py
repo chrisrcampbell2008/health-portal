@@ -268,6 +268,20 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     return self.reply(404, {"error": "Not found."})
                 return self.reply(200, a) if a else self.reply(404, {"error": "Not found."})
+            if len(parts) == 3 and parts[0] == "docs" and ID_RE.match(parts[1]) and parts[2] == "read":
+                conn = analysis.connection()
+                if not conn:
+                    return self.reply(400, {"error": "Add your AI key in the Help tab first."})
+                if not RUN_LOCK.acquire(blocking=False):
+                    return self.reply(409, {"error": "The AI is busy with something else. Try again in a minute."})
+                try:
+                    return self.reply(200, analysis.read_document(st, parts[1], *conn))
+                except LookupError:
+                    return self.reply(404, {"error": "Not found."})
+                except analysis.AnalysisError as e:
+                    return self.reply(502, {"error": str(e)})
+                finally:
+                    RUN_LOCK.release()
             if parts == ["analysis", "mark"]:
                 j = self.json_body()
                 if j is None:

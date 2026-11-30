@@ -136,6 +136,7 @@ button.primary:disabled{background:var(--surface2);color:var(--muted);border:1px
 .sev-warn{border-color:var(--warn)!important;box-shadow:0 0 0 1px var(--warn),0 8px 24px rgba(0,0,0,.18)!important}.sev-bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad),0 8px 24px rgba(0,0,0,.18)!important}
 .sevrow{display:flex;align-items:center;gap:8px}.sevrow h2{margin:0}.sevpill{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:auto;white-space:nowrap}.sevpill.warn{background:rgba(253,176,34,.16);color:var(--warn)}.sevpill.good{background:rgba(52,168,83,.18);color:#6fd08c}
 .sevpill.bad{background:rgba(240,68,56,.18);color:#ff7a70}.gcard .phead .sevpill{margin-left:8px}.gcard .phead button{margin-left:auto}
+.gt.good{color:#6fd08c}.gt.warn{color:var(--warn)}.gt.bad{color:#ff7a70}.gt{font-weight:600}
 .sevpill{position:relative;cursor:help}.sevpill:hover::after,.sevpill:focus::after{content:attr(data-why);position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:max-content;max-width:230px;white-space:normal;text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:8px;font-size:12px;font-weight:400;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .tile .trow{display:flex;align-items:center;gap:4px}.tile .trow .tn{flex:1;min-width:0}.tile .sevpill{font-size:9.5px;padding:0 6px;margin:0;flex:0 0 auto}.tile .sevpill:hover::after,.tile .sevpill:focus::after{max-width:200px}
 .rowx:hover .title{color:inherit}.redbtn{background:var(--bad);border-color:var(--bad);color:#fff}.redbtn:hover{filter:brightness(1.1)}.rowx{cursor:default}.item .desc.full{white-space:pre-wrap;overflow-wrap:anywhere}.ract{display:flex;gap:2px;align-items:flex-start;position:relative;flex:0 0 auto}.ract button{padding:5px 8px;line-height:1;border-color:transparent;background:transparent;color:var(--muted);border-radius:8px}.ract button:hover{color:var(--text);background:var(--surface2)}
@@ -319,7 +320,7 @@ function keyPointsItem(){
   return null;
 }
 function linkList(es){var box=h("div",{class:"links"});if(!es.length)box.appendChild(h("span",{class:"sub",text:"None"}));es.forEach(function(e,i){if(i)box.appendChild(document.createTextNode(" · "));box.appendChild(h("a",{href:"#",onclick:function(ev){ev.preventDefault();openEntry(e.id)},text:e.title}))});return box}
-function quickWeight(){ // one-tap weight logging, shown on Overview and at the top of Metrics
+function quickWeight(){ // one-tap weight logging, on Overview
   var last=latest("weight"),unit=(last&&last.unit)||"kg",val=h("input",{type:"text",inputmode:"decimal",placeholder:last?"last "+num(last.value):"weight",style:"flex:0 1 110px;min-width:0"}),
     date=h("input",{type:"date",value:todayStr(),style:"flex:0 1 150px;min-width:0"}),msg=h("span",{class:"sub"});
   function save(){var x=parseFloat(val.value);if(!(x>0)){say(msg,"Enter a weight.");return}
@@ -340,7 +341,6 @@ function vOverview(v){
     h("div",{class:"allergy"},["Allergies and reactions: ",linkList(ENT.filter(function(e){return e.kind==="allergy"}))])]));
   v.appendChild(quickWeight());
   if(kp)v.appendChild(h("div",{class:"card keypoints"},[anaBody(kp.details),h("div",{class:"cap",text:"From The AI's analysis, not a diagnosis. Opinion for a conversation with a doctor."})]));
-  keyTrends(v,"Key trends");
   var active=ENT.filter(function(e){return e.status==="active"&&(e.kind==="condition"||e.kind==="injury")}),g=by(active,function(e){return e.region}),c=h("div",{class:"card"},[h("h2",{text:"Active conditions and injuries"})]);
   META.regions.forEach(function(r){if(g[r])c.appendChild(h("div",{class:"regionrow"},[h("b",{text:r}),linkList(g[r])]))});
   if(!active.length)c.appendChild(h("div",{class:"empty",text:"None marked active."}));
@@ -424,7 +424,6 @@ function anaItem(e){ // each analysis item folds away, and remembers whether it 
   return foldKeep(h("details",{class:"card bodycard anaitem"},[h("summary",{},[h("h2",{text:e.title})]),anaBody(e.details,true)]),"ana-"+e.id,open);
 }
 function vAnalysis(v){
-  keyTrends(v,"Key trends behind the analysis");
   var runs={};ANA.forEach(function(e){var t=e.thread&&e.thread.indexOf("analysis-")===0?e.thread:"analysis-0";(runs[t]=runs[t]||[]).push(e)});
   var names=Object.keys(runs).sort().reverse();
   names.forEach(function(t,i){
@@ -537,6 +536,34 @@ function lightbox(file,mime,alt){
   function esc(e){if(e.key==="Escape")close()}
   box.onclick=function(ev){if(ev.target.tagName!=="OBJECT")close()};document.addEventListener("keydown",esc);document.body.appendChild(box);
 }
+function readPhoto(id,box){
+  box.innerHTML="";var msg=h("div"),list=h("div");box.appendChild(msg);box.appendChild(list);say(msg,"Reading the photo…",true);
+  post("docs/"+id+"/read").then(function(r){
+    if(!r.entries.length){say(msg,"No numbers found in this photo.",true);return}
+    say(msg,r.summary,true);
+    var first=r.entries.filter(function(e){return /^\d{4}-\d{2}-\d{2}$/.test(e.date||"")})[0],date=h("input",{type:"date",value:first?first.date:""});
+    list.appendChild(h("p",{},[date]));
+    var rows=r.entries.map(function(e){
+      var cb=h("input",{type:"checkbox"});cb.checked=!e.recorded;
+      var val=num(e.value)+(e.value2!=null?"/"+num(e.value2):"")+(e.unit?" "+e.unit:"");
+      list.appendChild(h("div",{style:"margin:4px 0"},[h("label",{style:"margin:0"},[cb," "+mlabel(e.metric)+": "+val+(e.recorded?" (already recorded)":"")])]));
+      return{e:e,cb:cb}});
+    var out=h("div");
+    list.appendChild(h("p",{},[h("button",{class:"primary",text:"Save selected",onclick:function(ev){
+      var chosen=rows.filter(function(x){return x.cb.checked}),btn=ev.target,n=0;if(!chosen.length){say(out,"Nothing is ticked.");return}
+      if(!date.value){say(out,"Pick the date of these readings.");return}
+      btn.disabled=true;
+      (function next(){
+        if(n>=chosen.length){say(out,"Saved "+n+" "+(n===1?"entry":"entries")+".",true);load();return}
+        var x=chosen[n],e=x.e,val=num(e.value)+(e.value2!=null?"/"+num(e.value2):"")+(e.unit?" "+e.unit:"");
+        post("entries",{kind:"measurement",title:mlabel(e.metric)+" "+val,region:"General",date:date.value,status:"past",thread:e.metric,basis:"record",
+          metric:e.metric,value:String(e.value),value2:e.value2==null?"":String(e.value2),unit:e.unit||"",details:e.details||"",docs:[id]})
+          .then(function(){n++;next()},function(er){say(out,"Saved "+n+", then stopped: "+er.message);btn.disabled=false;load()});
+      })();
+    }})]));
+    list.appendChild(out);
+  },function(e){say(msg,e.message)});
+}
 function docBody(id){
   return api("docs/"+id).then(function(d){
     var file=API+"docs/"+id+"/file",pv=h("div",{id:"preview-"+id}),name=d.title||d.filename;
@@ -551,6 +578,7 @@ function docBody(id){
       h("button",{class:"danger",text:"Delete",onclick:function(){if(confirm("Hide this document? The file is kept and can be restored."))post("docs/"+id+"/delete").then(function(){closeDetail();load()})}});
     var kids=[h("p",{class:"sub",style:"margin:6px 0",text:d.filename+" · "+d.mime.split(";")[0]+" · "+bytes(d.size)+" · added "+d.added_at.replace("T"," ").replace("Z"," UTC")}),pv,
       h("p",{},[h("a",{href:file,target:"_blank",rel:"noopener",text:"Open the original"})])];
+    if(d.mime.indexOf("image/")===0&&!d.deleted_at){var rbox=h("div");kids.push(h("p",{},[h("button",{text:"Read numbers from this photo",onclick:function(){readPhoto(id,rbox)}})]));kids.push(rbox)}
     if(d.entries&&d.entries.length){kids.push(h("h3",{text:"Entries built from this document"}));d.entries.forEach(function(e){kids.push(h("div",{},[h("a",{href:"#",onclick:function(ev){ev.preventDefault();openEntry(e.id)},text:(e.date?e.date+" · ":"")+e.title})]))})}
     kids.push(h("details",{class:"pick"},[h("summary",{text:"Edit details"}),h("div",{style:"padding:0 14px 12px"},[h("label",{text:"Title"}),f.title,h("label",{text:"Description"}),f.desc,
       h("div",{class:"row"},[h("div",{},[h("label",{text:"Date it is about"}),f.date]),h("div",{},[h("label",{text:"Where it came from"}),f.origin])]),
@@ -750,7 +778,7 @@ function fitnessCard(v){
   if(!FIT.length)return;
   var runs={};FIT.forEach(function(e){(runs[e.thread]=runs[e.thread]||[]).push(e)});
   var names=Object.keys(runs).sort().reverse(),newest=runs[names[0]][0],when=newest.created_at||newest.date||"";
-  var card=h("div",{class:"card fitcard"},[h("div",{class:"phead"},[h("h2",{text:"Fitness assessment"}),h("span",{class:"sub",text:"The AI's reading of the metrics, "+(newest.date||"")+". Opinion, not a diagnosis."})])]);
+  var card=foldKeep(h("details",{class:"card fitcard bodycard"},[h("summary",{},[h("h2",{text:"Fitness assessment"}),h("span",{class:"sub",text:"The AI's reading of the metrics, "+(newest.date||"")+". Opinion, not a diagnosis."})])]),"fitness",true);
   runs[names[0]].forEach(function(e){card.appendChild(anaBody(e.details,true))});
   var status=h("div",{class:"sub",style:"margin:10px 0 0"});card.appendChild(status);
   api("fitness/state").then(function(st){
@@ -768,14 +796,6 @@ function fitnessCard(v){
 function metricSeries(){var by_={};ENT.filter(function(e){return e.metric&&e.value!=null&&e.date&&e.metric.indexOf("lift-")!==0&&HIDE_GRAPH.indexOf(e.metric)<0}).forEach(function(e){(by_[e.metric]=by_[e.metric]||[]).push(e)});return by_}
 var KEY_METRICS=["weight","bmi","blood-pressure","waist","body-fat","skinfold-sum","ldl","fasting-glucose"];
 var HIDE_GRAPH=["height"];
-function keyTrends(parent,title){
-  var by_=metricSeries(),ms=KEY_METRICS.filter(function(m){return by_[m]&&by_[m].length>1});
-  if(!ms.length)return;
-  chartHead(parent,title||"Key trends");
-  var grid=h("div",{class:"chartgrid"});
-  ms.forEach(function(m){grid.appendChild(metricCard(m,by_,true))});
-  parent.appendChild(grid);
-}
 var SERIES=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23"]; // the dataviz skill's categorical order, validated on the dark surface
 var SELM=(function(){try{var r=JSON.parse(localStorage.getItem("mpSel")||"null");if(r&&r.length)return r}catch(e){}return null})();
 function saveSel(){try{localStorage.setItem("mpSel",JSON.stringify(SELM))}catch(e){}}
@@ -825,17 +845,10 @@ function vMetrics(v){
   var by_=metricSeries(),names=Object.keys(by_);
   names.sort(function(a,b){var o=["weight","blood-pressure","bmi","pulse","oxygen"];var ia=o.indexOf(a),ib=o.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||(a<b?-1:1)});
   // key metrics keep their own graphs, first on the tab
-  v.appendChild(quickWeight());
   chartHead(v,"Key metrics");
   var grid=h("div",{class:"chartgrid"});KEY_METRICS.filter(function(m){return by_[m]}).forEach(function(m){grid.appendChild(metricCard(m,by_,true))});v.appendChild(grid);
   fitnessCard(v);
   bodyMeasures(v,by_);
-  if(SLEEP.length){
-    var sl=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:"Sleep"}),h("span",{class:"sub",text:"nights and naps, from the Sleep Log"})])]),"sleep",true);
-    sl.appendChild(sleepGraphs(false));
-    sl.appendChild(h("p",{class:"sub",style:"margin:8px 0 0"},[h("a",{href:"#sleep",text:"Open the Sleep Log"})]));
-    v.appendChild(sl);
-  }
   // everything with a reference range shares one chart, filtered
   var cands=names.filter(function(m){return KEY_METRICS.indexOf(m)<0&&refOf(by_[m])}),refs={};cands.forEach(function(m){refs[m]=refOf(by_[m])});
   if(cands.length){
@@ -1351,6 +1364,13 @@ function mealNums(m){ // the owner's own numbers as they are, The AI's guesses w
   if(m.est_cost!=null)out.push("~"+money(m.est_cost,m.est_currency)+" (estimated cost)");
   return out.join(" · ")}
 function goalNum(k){var n=parseInt(SETTINGS[k],10);return n>0?n:null}
+function goalTone(kind,val,goal,partial){ // green, yellow or red for how close a number is to its goal, and an arrow for which side of it. kind: "about", "min" (at least) or "max" (at most). A day still in progress is only judged on too much.
+  if(!goal||val==null||!(val>0))return null;
+  var r=val/goal,d=Math.abs(r-1),cls;
+  if(kind==="max")cls=r<=1?"good":r<=1.2?"warn":"bad";
+  else{if(partial&&r<1)return null;cls=kind==="min"?(r>=1?"good":r>=0.8?"warn":"bad"):(d<=0.1?"good":d<=0.2?"warn":"bad")}
+  return{cls:cls,arrow:d<0.02?"":(r>1?"\u2191":"\u2193"),why:Math.round(r*100)+"% of the "+(kind==="min"?"minimum":kind==="max"?"limit":"goal")+" of "+goal.toLocaleString("en-US")}}
+function toneSpan(text,t){return t?h("span",{class:"gt "+t.cls,title:t.why,text:text+(t.arrow?" "+t.arrow:"")}):text}
 function dayGoal(D,isToday){ // in or out of the owner's daily targets. Today is only judged on what can no longer be fixed (too much), since more meals may follow.
   var gc=goalNum("goal_calories"),gp=goalNum("goal_protein_g"),gs=goalNum("goal_sodium_mg"),out=[],checked=0;
   if(gc&&D.hasK){checked++;if(D.kcal>gc*1.1)out.push("calories "+D.kcal+" is over about "+gc);else if(D.kcal<gc*0.9&&!isToday)out.push("calories "+D.kcal+" is under about "+gc)}
@@ -1412,22 +1432,22 @@ function vDiet(v){
   var dates=Object.keys(days).sort().reverse(),withK=dates.filter(function(d){return days[d].hasK}),last7=withK.slice(0,7);
   var avgK=last7.length?Math.round(last7.reduce(function(a,d){return a+days[d].kcal},0)/last7.length):null,
     avgP=last7.length?Math.round(last7.reduce(function(a,d){return a+days[d].prot},0)/last7.length):null,td=days[today];
-  v.appendChild(h("div",{class:"card"},[h("div",{class:"grid"},[["Today",td?td.meals.length+" logged"+(td.hasK?" · "+td.kcal+" kcal":""):"Nothing yet"],["Average per day",avgK==null?"-":(last7.some(function(d){return days[d].est})?"~":"")+avgK+" kcal"],["Average protein",avgK==null||!avgP?"-":avgP+" g"],["Estimated spend per day",(function(){var c=last7.filter(function(d){return days[d].cur});if(!c.length)return "-";var cur=days[c[0]].cur,t=c.filter(function(d){return days[d].cur===cur});return "~"+money(t.reduce(function(a,d){return a+days[d].cost},0)/t.length,cur)})()],["Days logged",String(dates.length)]].map(function(x){return h("div",{class:"stat"},[h("b",{text:x[1]}),h("span",{text:x[0]+((x[0].indexOf("Average")===0||x[0].indexOf("Estimated spend")===0)&&last7.length?" · last "+last7.length+" day"+(last7.length===1?"":"s"):"")})])}))]));
+  v.appendChild(h("div",{class:"card"},[h("div",{class:"grid"},[["Today",td?td.meals.length+" logged"+(td.hasK?" · "+td.kcal+" kcal":""):"Nothing yet",td&&td.hasK?goalTone("about",td.kcal,goalNum("goal_calories"),true):null],["Average per day",avgK==null?"-":(last7.some(function(d){return days[d].est})?"~":"")+avgK+" kcal",goalTone("about",avgK,goalNum("goal_calories"))],["Average protein",avgK==null||!avgP?"-":avgP+" g",goalTone("min",avgP,goalNum("goal_protein_g"))],["Estimated spend per day",(function(){var c=last7.filter(function(d){return days[d].cur});if(!c.length)return "-";var cur=days[c[0]].cur,t=c.filter(function(d){return days[d].cur===cur});return "~"+money(t.reduce(function(a,d){return a+days[d].cost},0)/t.length,cur)})()],["Days logged",String(dates.length)]].map(function(x){return h("div",{class:"stat"},[h("b",{class:x[2]?"gt "+x[2].cls:"",title:x[2]?x[2].why:"",text:x[1]+(x[2]&&x[2].arrow?" "+x[2].arrow:"")}),h("span",{text:x[0]+((x[0].indexOf("Average")===0||x[0].indexOf("Estimated spend")===0)&&last7.length?" · last "+last7.length+" day"+(last7.length===1?"":"s"):"")})])}))]));
   if(dates.length>1){
     chartHead(v,"Graphs (estimated)");var grid=h("div",{class:"chartgrid"});
-    function chart(title,val,unit,goal){var pts=dates.slice().reverse().map(function(d){return{date:d,value:val(days[d])}}).filter(function(p){return p.value}),inr=pts.filter(inRange);if(!pts.length)return;
-      var lastp=pts[pts.length-1],card=h("div",{class:"card mini"},[h("h2",{text:title}),h("div",{},[h("span",{class:"big",text:lastp.value.toLocaleString("en-US")+" "+unit}),h("span",{class:"sub",text:"  "+lastp.date+(goal?" · goal "+goal:"")})])]);
+    function chart(title,val,unit,goal,kind,gnum){var pts=dates.slice().reverse().map(function(d){return{date:d,value:val(days[d])}}).filter(function(p){return p.value}),inr=pts.filter(inRange);if(!pts.length)return;
+      var lastp=pts[pts.length-1],card=h("div",{class:"card mini"},[h("h2",{text:title}),h("div",{},[(function(){var t=goalTone(kind,lastp.value,gnum,lastp.date===today);return h("span",{class:"big"+(t?" gt "+t.cls:""),title:t?t.why:"",text:lastp.value.toLocaleString("en-US")+" "+unit+(t&&t.arrow?" "+t.arrow:"")})})(),h("span",{class:"sub",text:"  "+lastp.date+(goal?" · goal "+goal:"")})])]);
       if(inr.length>1)card.appendChild(lineChart(inr,false,unit,{compact:true}));grid.appendChild(card)}
     var gc=goalNum("goal_calories"),gp=goalNum("goal_protein_g"),gs=goalNum("goal_sodium_mg");
-    chart("Calories per day",function(d){return d.hasK?d.kcal:0},"kcal",gc?"about "+gc.toLocaleString("en-US"):"");
-    chart("Protein per day",function(d){return d.prot},"g",gp?"at least "+gp:"");
-    chart("Sodium per day",function(d){return d.hasS?d.sod:0},"mg",gs?"at most "+gs.toLocaleString("en-US"):"");
+    chart("Calories per day",function(d){return d.hasK?d.kcal:0},"kcal",gc?"about "+gc.toLocaleString("en-US"):"","about",gc);
+    chart("Protein per day",function(d){return d.prot},"g",gp?"at least "+gp:"","min",gp);
+    chart("Sodium per day",function(d){return d.hasS?d.sod:0},"mg",gs?"at most "+gs.toLocaleString("en-US"):"","max",gs);
     v.appendChild(fillRows(grid));
   }
   var shown=dates.slice(0,45);
   // one row per day that opens to show its meals. Only the newest day starts open, and a day you open or close stays that way.
   shown.forEach(function(d,idx){var D=days[d],
-    card=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:d===today?"Today, "+d:d}),h("span",{class:"sub",text:D.meals.length+" item"+(D.meals.length===1?"":"s")+(D.hasK?" · "+(D.est?"about ":"")+D.kcal+" kcal":"")+(D.prot?" · "+D.prot+" g protein":"")+(D.hasS?" · "+D.sod.toLocaleString("en-US")+" mg sodium":"")+(D.cur?" · about "+money(D.cost,D.cur):"")}),goalPill(dayGoal(D,d===today))])]),"diet-"+d,idx===0);
+    card=foldKeep(h("details",{class:"card bodycard"},[h("summary",{},[h("h2",{text:d===today?"Today, "+d:d}),h("span",{class:"sub"},[D.meals.length+" item"+(D.meals.length===1?"":"s")].concat(D.hasK?[" · ",toneSpan((D.est?"about ":"")+D.kcal+" kcal",goalTone("about",D.kcal,goalNum("goal_calories"),d===today))]:[],D.prot?[" · ",toneSpan(D.prot+" g protein",goalTone("min",D.prot,goalNum("goal_protein_g"),d===today))]:[],D.hasS?[" · ",toneSpan(D.sod.toLocaleString("en-US")+" mg sodium",goalTone("max",D.sod,goalNum("goal_sodium_mg"),d===today))]:[],D.cur?[" · about "+money(D.cost,D.cur)]:[])),goalPill(dayGoal(D,d===today))])]),"diet-"+d,idx===0);
     D.meals.slice().sort(function(a,b){return Object.keys(NAMES).indexOf(a.meal)-Object.keys(NAMES).indexOf(b.meal)||(a.created_at<b.created_at?-1:1)}).forEach(function(m){
       card.appendChild(h("div",{class:"item",tabindex:"0",onclick:function(){EDIT_MEAL=m;render();window.scrollTo(0,0)},onkeydown:function(ev){if(ev.key==="Enter")this.click()}},
         [h("div",{class:"date",text:NAMES[m.meal]}),h("div",{style:"flex:1"},[h("div",{class:"title",text:m.what}),mealNums(m)?h("div",{class:"desc",text:mealNums(m)}):null])]))});
@@ -1571,7 +1591,7 @@ function vHelp(v){
   v.appendChild(helpCard("use","Step 3: Using it","what each tab is for",false,[
     helpSteps([[h("b",{text:"Overview"})," shows your key numbers and what the AI thinks matters most."],
       [h("b",{text:"Sleep Log, Diet, Wellbeing, Training"})," are quick daily logs. Add what you ate or how you slept in a few taps. Leave calories blank and Analyze will estimate them."],
-      [h("b",{text:"Metrics"})," has your graphs: weight, blood pressure, lab results. Use Log weight at the top to add a number."],
+      [h("b",{text:"Metrics"})," has your graphs: weight, blood pressure, lab results. Log a weight from the Overview tab."],
       [h("b",{text:"Documents"})," keeps photos and PDFs of lab reports, prescriptions and so on, unchanged."],
       [h("b",{text:"+ Entry"})," (top right) adds a condition, medicine, vaccine, injury or any other note."],
       [h("b",{text:"Analyze"})," (top right) asks the AI to read what is new and update its summary. It only rewrites what changed."],

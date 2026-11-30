@@ -426,6 +426,12 @@ class Store:
             self._log(db, eid, "entry-deleted" if value else "entry-restored")
         return self.get_entry(eid)
 
+    def has_measurement(self, metric, date, value):
+        """True when a measurement with this metric, day and number is already recorded (so a photo is not entered twice)."""
+        with self._db() as db:
+            return db.execute("SELECT 1 FROM entries WHERE deleted_at IS NULL AND metric=? AND date=? AND ABS(value-?)<0.0001 LIMIT 1",
+                              (metric, date, value)).fetchone() is not None
+
     def entries_for_doc(self, doc_id):
         with self._db() as db:
             rows = db.execute("SELECT * FROM entries WHERE deleted_at IS NULL AND docs LIKE ? ORDER BY COALESCE(date,'0000') DESC",

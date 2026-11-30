@@ -130,11 +130,11 @@ def _post(provider, url, headers, body, timeout):
         raise AIError("%s sent back something unreadable." % PROVIDERS[provider]["name"])
 
 
-def _gemini(model, key, system, user, timeout):
+def _gemini(model, key, system, user, timeout, image=None):
     data = _post("gemini", URLS["gemini"] % model if "%s" in URLS["gemini"] else URLS["gemini"],
                  {"x-goog-api-key": key},
                  {"systemInstruction": {"parts": [{"text": system}]},
-                  "contents": [{"role": "user", "parts": [{"text": user}]}],
+                  "contents": [{"role": "user", "parts": ([{"inlineData": {"mimeType": image[0], "data": image[1]}}] if image else []) + [{"text": user}]}],
                   "generationConfig": {"maxOutputTokens": 16000, "responseMimeType": "application/json"}}, timeout)
     cands = data.get("candidates") or []
     if not cands:
@@ -146,15 +146,17 @@ def _gemini(model, key, system, user, timeout):
     return text
 
 
-def _claude(model, key, system, user, timeout):
+def _claude(model, key, system, user, timeout, image=None):
     data = _post("claude", URLS["claude"], {"x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-                 {"model": model, "max_tokens": 12000, "system": system, "messages": [{"role": "user", "content": user}]}, timeout)
+                 {"model": model, "max_tokens": 12000, "system": system, "messages": [{"role": "user", "content": [
+                     {"type": "image", "source": {"type": "base64", "media_type": image[0], "data": image[1]}}, {"type": "text", "text": user}] if image else user}]}, timeout)
     return "".join(b.get("text", "") for b in data.get("content", []) if isinstance(b, dict) and b.get("type") == "text")
 
 
-def _openai(model, key, system, user, timeout):
+def _openai(model, key, system, user, timeout, image=None):
     data = _post("openai", URLS["openai"], {"authorization": "Bearer " + key},
-                 {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, timeout)
+                 {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": [
+                     {"type": "image_url", "image_url": {"url": "data:%s;base64,%s" % image}}, {"type": "text", "text": user}] if image else user}]}, timeout)
     try:
         return data["choices"][0]["message"]["content"] or ""
     except (KeyError, IndexError, TypeError):
@@ -165,8 +167,8 @@ _CALLERS = {"gemini": _gemini, "claude": _claude, "openai": _openai}
 
 
 def make_call(provider, model):
-    def call(key, system, user, timeout=240):
-        text = _CALLERS[provider](model, key, system, user, timeout)
+    def call(key, system, user, timeout=240, image=None):
+        text = _CALLERS[provider](model, key, system, user, timeout, image)
         if not text.strip():
             raise AIError("%s sent back an empty answer. Try again." % PROVIDERS[provider]["name"])
         return text
