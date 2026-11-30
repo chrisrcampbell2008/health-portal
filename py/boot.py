@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -21,7 +22,19 @@ import server  # noqa: E402
 STORE_DIR = "/data/store"
 ai.DATA_DIR[0] = "/data"
 analysis.connection = ai.connection
-server.backup_info = lambda: {"newest": None, "drives": 0, "expected": 0}
+BACKUP_MARK = "/data/backup.json"
+
+
+def backup_info():
+    """When he last saved a backup copy off the phone, so the page can nudge him."""
+    try:
+        with open(BACKUP_MARK, encoding="utf-8") as f:
+            return {"newest": json.load(f)["at"], "drives": 1, "expected": 1}
+    except (OSError, ValueError, KeyError):
+        return {"newest": None, "drives": 0, "expected": 1}
+
+
+server.backup_info = backup_info
 for k, v in (json.loads(os.environ.get("PHONE_TEST_URLS", "{}"))).items():
     ai.URLS[k] = v
 
@@ -95,6 +108,10 @@ class Handler(server.Handler):
             if path == "/ai/test":
                 problem = ai.test()
                 return self.reply(200, {"ok": problem is None, "message": problem or "Connected. The AI answered."})
+            if path == "/backup/mark":
+                with open(BACKUP_MARK, "w", encoding="utf-8") as f:
+                    json.dump({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, f)
+                return self.reply(200, backup_info())
             if path == "/restore":
                 return self.restore()
         except ValueError as e:
