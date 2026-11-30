@@ -218,6 +218,7 @@ button.primary:disabled{background:var(--surface2);color:var(--muted);border:1px
     });
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
+  ready.then(function () { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} });
   window.PHONE_READY = ready;
   start();
 })();
@@ -257,6 +258,7 @@ function load(){
   return Promise.all([api("meta"),api("entries?analysis=1"),api("docs"),api("status"),api("workouts"),api("activities"),api("sleep"),api("analysis/state"),api("meals"),api("wellbeing"),api("settings")]).then(function(r){
     META=r[0];ALL=r[1].entries;ENT=ALL.filter(function(e){return e.kind!=="analysis"});FIT=ALL.filter(function(e){return e.kind==="analysis"&&(e.thread||"").indexOf("fitness-")===0});ANA=ALL.filter(function(e){return e.kind==="analysis"&&(e.thread||"").indexOf("fitness-")!==0});DOCS=r[2].docs;WORK=r[4].workouts;ACT=r[5].activities;SLEEP=r[6].sleep;ANA_STATE=r[7];MEALS=r[8].meals;WELL=r[9].wellbeing;SETTINGS=r[10];
     var s=r[3];$("count").textContent=ENT.length+" entries · "+s.documents+" document"+(s.documents===1?"":"s")+" · "+bytes(s.bytes)+(s.problems.length?" · "+s.problems.length+" file problem(s) in the data folder":"");
+    BACKUP=s.backup;
     if(!FIRSTRUN){FIRSTRUN=1;if(!location.hash&&ANA_STATE&&ANA_STATE.ready===false){TAB="help";SUB=""}}
     render();
   }).catch(function(e){say($("view"),e.message)});
@@ -923,7 +925,7 @@ function toolsMenu(){
   var more=h("button",{text:"⋯","aria-label":"More",title:"More",style:"font-weight:700;padding:6px 12px"}),
     menu=h("div",{class:"rmenu tmenu",style:"display:none"},[
       h("button",{text:"Export spreadsheet",onclick:function(){location.href=API+"export.xlsx"}}),
-      h("button",{text:"Download backup",onclick:function(){location.href=API+"backup.zip"}}),
+      h("button",{text:"Download backup",onclick:function(){downloadBackup()}}),
       h("button",{text:"Restore backup…",onclick:function(){restorePicker()}}),
       h("button",{text:"Print…",onclick:function(){printPicker()}})]);
   more.onclick=function(ev){ev.stopPropagation();var open=menu.style.display!=="none";document.querySelectorAll(".rmenu").forEach(function(m){m.style.display="none"});menu.style.display=open?"none":"block"};
@@ -1592,6 +1594,21 @@ function restorePicker(){
     fetch(API+"restore",{method:"POST",headers:HDR,body:f}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Could not restore.");toast("Restored.");return load()})}).catch(function(e){toast(e.message)})};
   inp.click()}
 
+
+var BACKUP=null;
+function downloadBackup(){ // the share sheet lets him save straight to Files or iCloud Drive, which is outside Safari
+  return fetch(API+"backup.zip").then(function(r){return r.blob()}).then(function(blob){
+    var file=new File([blob],"health-portal-backup-"+todayStr()+".zip",{type:"application/zip"});
+    function mark(){return post("backup/mark").then(function(b){BACKUP=b;toast("Backup saved. Keep it somewhere outside this phone's browser, like iCloud Drive.");render()})}
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:"Health Portal backup"}).then(mark,function(e){if(e&&e.name!=="AbortError")toast("Could not save the backup: "+e.message)});
+    var a=h("a",{href:URL.createObjectURL(blob),download:file.name});document.body.appendChild(a);a.click();a.remove();return mark()})}
+function backupNudge(v){
+  var has=ENT.length||MEALS.length||SLEEP.length||WORK.length||WELL.length||DOCS.length||ACT.length;if(!has)return;
+  var age=BACKUP&&BACKUP.newest?(Date.now()-Date.parse(BACKUP.newest))/864e5:null;if(age!==null&&age<7)return;
+  v.insertBefore(h("div",{class:"card",style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-color:var(--warn)"},[
+    h("span",{style:"flex:1 1 220px",text:age===null?"Your records are only on this phone. Save a backup copy to Files or iCloud.":"Your last backup was "+Math.round(age)+" days ago. Save a new one."}),
+    h("button",{class:"primary",text:"Back up now",style:SMALLBTN,onclick:function(){downloadBackup()}})]),v.firstChild)}
+
 /* ---------- shell ---------- */
 var ROUTES={help:vHelp,overview:vOverview,"metrics/charts":vMetrics,"metrics/labs":vLabs,"browse/body":vBody,"browse/type":vType,"browse/timeline":vTimeline,"lists/vaccines":vVaccines,"lists/meds":vMeds,"lists/family":vFamily,"lists/providers":vProviders,"training/workouts":vWorkouts,"training/lifts":vLifts,"training/activity":vActivity,sleep:vSleep,diet:vDiet,wellbeing:vWellbeing,"training/bests":vBests,"docs/list":vDocs,"docs/add":vAdd,"docs/trash":vTrash,analysis:vAnalysis};
 var LEGACY={metrics:"metrics/charts",labs:"metrics/labs",body:"browse/body",type:"browse/type",timeline:"browse/timeline",vaccines:"lists/vaccines",meds:"lists/meds",family:"lists/family",providers:"lists/providers",workouts:"training/workouts",lifts:"training/lifts",bests:"training/bests",docs:"docs/list",add:"docs/add"};
@@ -1628,6 +1645,7 @@ function render(){
   if(searching)return vSearch(v,q);
   (ROUTES[SUB?TAB+"/"+SUB:TAB]||vOverview)(v);
   tabSummary(v);
+  backupNudge(v);
 }
 var gt;$("gq").oninput=function(){clearTimeout(gt);gt=setTimeout(render,200)};
 window.onhashchange=function(){closeDetail();var p=parseHash();TAB=p[0];SUB=p[1];render()};
