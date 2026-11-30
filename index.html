@@ -243,7 +243,7 @@ function human(t){return cap(String(t||"").replace(/-/g," "))}
 
 var ANA_STATE=null,FIT=[],ACT=[],SLEEP=[],MEALS=[],EDIT_MEAL=null,WELL=[],EDIT_WELL=null,EDIT_GOALS=false,SETTINGS={location:""},EDIT_SLEEP=null,LOGKIND="weights",EDIT_ACT=null,WORK=[],META=null,ALL=[],ENT=[],ANA=[],DOCS=[],TAB="overview",SUB="";
 var KIND_LABEL={condition:"Conditions",injury:"Injuries",procedure:"Procedures",medication:"Medications",vaccine:"Vaccines",visit:"Visits",measurement:"Measurements",test:"Tests",imaging:"Imaging",family:"Family history",lifestyle:"Lifestyle",best:"Personal bests",event:"Life events",provider:"Providers and coverage",allergy:"Allergies and reactions"};
-var TABS=[["help","Help"],["overview","Overview"],["sleep","Sleep Log"],["diet","Diet"],["wellbeing","Wellbeing"],["training","Training",[["workouts","Workout log"],["lifts","Lift graphs"],["activity","Activity graphs"],["bests","Personal bests"]]],["metrics","Metrics",[["charts","Charts"],["labs","Lab results"]]],["browse","Browse",[["body","By body part"],["type","By type"],["timeline","Timeline"]]],["lists","Lists",[["vaccines","Vaccines"],["meds","Medications"],["family","Family"],["providers","Providers"]]],["docs","Documents",[["list","All documents"],["add","Add"],["trash","Recently deleted"]]],["analysis","Analysis"]];
+var TABS=[["overview","Overview"],["sleep","Sleep Log"],["diet","Diet"],["wellbeing","Wellbeing"],["training","Training",[["workouts","Workout log"],["lifts","Lift graphs"],["activity","Activity graphs"],["bests","Personal bests"]]],["metrics","Metrics",[["charts","Charts"],["labs","Lab results"]]],["browse","Browse",[["body","By body part"],["type","By type"],["timeline","Timeline"]]],["lists","Lists",[["vaccines","Vaccines"],["meds","Medications"],["family","Family"],["providers","Providers"]]],["docs","Documents",[["list","All documents"],["add","Add"],["trash","Recently deleted"]]],["analysis","Analysis"],["help","Help"]];
 
 function fmt(e){
   if(!e.date)return "--";
@@ -1517,7 +1517,7 @@ function aiBox(){
     var go=h("button",{class:"primary",text:"Save and test",style:"padding:12px 22px;font-size:16px",onclick:function(){
       go.disabled=true;go.textContent="Testing…";say(msg,"");
       post("ai",{provider:psel.value,model:model.value,key:key.value}).then(function(s){AIS=s;draft=null;return post("ai/test")})
-        .then(function(r){AIS_NOTE=[r.message,r.ok];return load()},function(e){say(msg,e.message);go.disabled=false;go.textContent="Save and test"})}});
+        .then(function(r){AIS_NOTE=[r.message,r.ok];toast(r.message);return load()},function(e){say(msg,e.message);go.disabled=false;go.textContent="Save and test"})}});
     box.appendChild(h("h2",{text:"Your AI key",style:"margin:0 0 4px"}));
     box.appendChild(h("div",{class:"sub",style:"margin:0 0 10px",text:st.has_key?"A key is saved. Analyze is ready to use.":"Not connected yet. This is the one thing you must do before Analyze works."}));
     box.appendChild(h("label",{text:"Which AI"}));box.appendChild(psel);
@@ -1548,22 +1548,24 @@ function basicsBox(){
   return h("div",{},[h("div",{class:"row"},[h("div",{},[h("label",{text:"Name"}),f.name]),h("div",{},[h("label",{text:"Date of birth"}),f.dob]),h("div",{},[h("label",{text:"Height (cm)"}),f.ht]),h("div",{},[h("label",{text:"Where you live (food prices are guessed for here)"}),f.loc])]),
     h("p",{},[h("button",{class:"primary",text:"Save",style:SMALLBTN,onclick:save})]),msg])}
 function vHelp(v){
-  v.appendChild(h("div",{class:"card"},[h("h2",{text:"Welcome"}),h("p",{style:"margin:6px 0 0;line-height:1.55",text:"This is your own private health notebook. Log your weight, sleep, food, workouts, mood, lab results and documents. When you press Analyze, an AI reads your notes and writes a summary and suggestions. Everything is stored on this phone, inside this app. Nothing is uploaded anywhere except the written notes sent to the AI when you press Analyze (never your photos or PDFs)."}),
+  var done=!!(ANA_STATE&&ANA_STATE.ready===true); // once a key is saved the setup steps fold away
+  v.appendChild(helpCard("welcome","Welcome","",!done,[h("p",{style:"margin:0;line-height:1.55",text:"This is your own private health notebook. Log your weight, sleep, food, workouts, mood, lab results and documents. When you press Analyze, an AI reads your notes and writes a summary and suggestions. Everything is stored on this phone, inside this app. Nothing is uploaded anywhere except the written notes sent to the AI when you press Analyze (never your photos or PDFs)."}),
     h("p",{class:"sub",style:"margin:8px 0 0",text:"This is a notebook and not a doctor. The AI's writing is for you to talk over with a doctor, never a diagnosis."})]));
-  v.appendChild(helpCard("install","Step 0: Put it on your home screen","about 20 seconds",true,[
+  v.appendChild(helpCard("install","Step 0: Put it on your home screen","about 20 seconds",!done,[
     h("p",{style:"margin:0",text:"Do this first, in Safari (the blue compass). It keeps your records from being cleared and makes it open like a normal app."}),
     helpSteps(["Tap the Share button (a square with an arrow pointing up) at the bottom of Safari.","Scroll down and tap Add to Home Screen, then Add.","Open the new Health Portal icon from your home screen from now on."])]));
   var wrap=h("div");v.appendChild(wrap);
-  function drawBox(){AIS_BOX=aiBox();wrap.innerHTML="";wrap.appendChild(AIS_BOX);AIS_BOX.draw()}
+  function drawBox(){AIS_BOX=aiBox();wrap.innerHTML="";AIS_BOX.draw();
+    wrap.appendChild(done?helpCard("aikey","Your AI key","connected",false,[AIS_BOX]):AIS_BOX)}
   if(AIS)drawBox();else refreshAI().then(drawBox).catch(function(e){say(wrap,e.message)});
-  v.appendChild(helpCard("key","Step 1: Get a free Gemini key","about 2 minutes",true,[
+  v.appendChild(helpCard("key","Step 1: Get a free Gemini key","about 2 minutes",!done,[
     h("p",{style:"margin:0"},["Gemini is Google's AI, and it has a free tier that is plenty for this. You need a Google account (the same one you use for Gmail)."]),
     helpSteps([[ "Open ",helpLink("https://aistudio.google.com/apikey","aistudio.google.com/apikey")," and sign in with Google."],
       "Accept the terms if it asks.","Click Create API key. If it asks which project, pick Create API key in new project.",
       "A long line of letters and numbers appears. Click the copy button next to it.","Come back to this page, paste it into the box above (Your AI key), and click Save and test.",
       "If it says Connected, you are done. You never have to do this again."]),
     h("p",{class:"sub",style:"margin:10px 0 0",text:"The free tier has a daily limit. Each Analyze uses a couple of requests, so pressing it a few times a day is fine. If you see a message about your allowance, wait a bit or try tomorrow. Free-tier terms can let Google use what you send to improve its products, so if that matters to you, use a paid key or a different AI."})]));
-  v.appendChild(helpCard("basics","Step 2: Your basics","optional, makes the Overview tab useful",true,[basicsBox()]));
+  v.appendChild(helpCard("basics","Step 2: Your basics","optional, makes the Overview tab useful",!done,[basicsBox()]));
   v.appendChild(helpCard("use","Step 3: Using it","what each tab is for",false,[
     helpSteps([[h("b",{text:"Overview"})," shows your key numbers and what the AI thinks matters most."],
       [h("b",{text:"Sleep Log, Diet, Wellbeing, Training"})," are quick daily logs. Add what you ate or how you slept in a few taps. Leave calories blank and Analyze will estimate them."],
