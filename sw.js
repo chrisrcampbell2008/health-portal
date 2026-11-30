@@ -1,5 +1,5 @@
 // Keeps the app available offline and answers photo, PDF and download addresses by asking an open page.
-var CACHE = "health-portal-3e7b182be2";
+var CACHE = "health-portal-622973b0de";
 var SHELL = ["./", "index.html", "worker.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
   "py/ai.py", "py/analysis.py", "py/export.py", "py/server.py", "py/store.py", "py/boot.py"];
 var API = new URL("api/", self.registration.scope).pathname;
